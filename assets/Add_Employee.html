@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Create an Employee</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #f0f4f8, #d9e2ec);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            color: #1e293b;
+        }
+        .container {
+            max-width: 950px;
+            margin: 40px auto;
+            background: #ffffffee;
+            border-radius: 15px;
+            box-shadow: 0 20px 50px rgba(79, 70, 229, 0.15);
+            padding: 50px 60px;
+        }
+        h1 {
+            text-align: center;
+            font-weight: 700;
+            font-size: 2.2em;
+            margin-bottom: 35px;
+            color: #1f2937;
+        }
+        .profile-pic {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .profile-pic img {
+            width: 6cm;
+            height: 6cm;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 6px solid #cbd5e1;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+            display: block;
+            margin: 0 auto;
+        }
+        .custom-file-upload {
+            display: inline-block;
+            padding: 14px 36px;
+            cursor: pointer;
+            border-radius: 12px;
+            background: linear-gradient(90deg, #4f46e5, #60a5fa);
+            color: white;
+            font-weight: 700;
+            font-size: 1.05em;
+            margin-top: 18px;
+        }
+        .contact-form .section { margin-bottom: 30px; }
+        .contact-form h2 {
+            font-size: 1.3em;
+            color: #334155;
+            margin-bottom: 18px;
+            font-weight: 600;
+            border-bottom: 2px solid #60a5fa;
+            padding-bottom: 6px;
+        }
+        .row {
+            display: flex;
+            gap: 22px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+        .row input,
+        textarea {
+            flex: 1;
+            padding: 14px 16px;
+            border: 1.8px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 1.05em;
+            background: #f9fafb;
+            min-width: 180px;
+            font-family: inherit;
+        }
+        textarea { resize: vertical; min-height: 80px; }
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 14px;
+            margin-top: 15px;
+        }
+        button.clasic-btn,
+        button.create-btn {
+            padding: 12px 28px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-size: 1.05em;
+            font-weight: 700;
+        }
+        button.clasic-btn { background: #e2e8f0; color: #334155; }
+        button.create-btn { background: #2562eb; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container" role="main">
+        <h1>Create an Employee</h1>
+
+        <form class="contact-form"
+              action="Add_Employee.php"
+              method="POST"
+              autocomplete="off"
+              enctype="multipart/form-data">
+
+            <div class="section">
+                <h2>Employee Photo</h2>
+                <div class="profile-pic">
+                    <img id="profileImg" src="profile-placeholder.png"  />
+                    <label for="imgUpload" class="custom-file-upload" tabindex="0">Choose Photo</label>
+                    <input type="file"
+                           accept="image/*"
+                           id="imgUpload"
+                           name="profile_image"
+                           style="display:none"
+                           required />
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Employee Information</h2>
+                <div class="row">
+                    <input type="text" placeholder="First Name" name="first_name" required />
+                    <input type="text" placeholder="Last Name" name="last_name" required />
+                    <input type="email" placeholder="Email" name="email" required />
+                </div>
+                <div class="row">
+                    <input type="text" placeholder="Phone" name="phone" required />
+                    <input type="number" placeholder="Age" name="age" required min="18" max="100" />
+                    <input type="text" placeholder="Company" name="company" />
+                </div>
+                <div class="row">
+                    <input type="text" placeholder="Position" name="position" required />
+                    <input type="text" placeholder="Domain" name="Domain" />
+                    <input type="text" placeholder="LinkedIn" name="linkedin" />
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Address Information</h2>
+                <div class="row">
+                    <input type="text" placeholder="Street" name="street" required />
+                    <input type="text" placeholder="City" name="city" required />
+                </div>
+                <div class="row">
+                    <input type="text" placeholder="State" name="state" required />
+                    <input type="text" placeholder="Country" name="country" required />
+                </div>
+                <div class="row">
+                    <input type="text" placeholder="Zip Code" name="zip_code" required />
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Description</h2>
+                <textarea placeholder="Enter a description" name="description"></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="clasic-btn" onclick="window.history.back()">Cancel</button>
+                <button type="submit" class="create-btn">Submit</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById("imgUpload").addEventListener("change", function (event) {
+            const file = event.target.files[0];
+            if (file) {
+                const imgElement = document.getElementById("profileImg");
+                imgElement.src = URL.createObjectURL(file);
+                imgElement.alt = "Uploaded profile picture";
+            }
+        });
+    </script>
+</body>
+</html>

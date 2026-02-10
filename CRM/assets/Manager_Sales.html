@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manager — Sales</title>
+
+<style>
+body{
+    font-family:Arial;
+    background:#fff;
+}
+.container{
+    max-width:700px;
+    margin:40px auto;
+    background:#fff;
+    padding:25px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,.15);
+}
+h2{
+    border-bottom:3px solid #007bff;
+    padding-bottom:8px;
+}
+label{margin-top:15px;display:block;font-weight:bold;}
+.req{color:red;}
+input,select{
+    width:100%;
+    padding:12px;
+    margin-top:5px;
+    border:1px solid #ccc;
+    border-radius:6px;
+}
+button{
+    background:#007bff;
+    color:#fff;
+    padding:12px 20px;
+    border:none;
+    border-radius:6px;
+    margin-top:20px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>Add Sales Record</h2>
+
+<form id="salesForm" action="Manager_Sales.php" method="POST">
+
+<label>Client Name <span class="req">*</span></label>
+<input type="text" name="client_name" required>
+
+<label>Product <span class="req">*</span></label>
+<input type="text" name="product_name" required>
+
+<label>Amount (₹) <span class="req">*</span></label>
+<input type="number" name="amount" required>
+
+<label>Sale Date <span class="req">*</span></label>
+<input type="date" name="sale_date" required>
+
+<label>Status <span class="req">*</span></label>
+<select name="status" required>
+    <option value="">Select</option>
+    <option>Pending</option>
+    <option>Completed</option>
+    <option>Cancelled</option>
+</select>
+
+<button type="submit" name="submitSale">Save Sales</button>
+</form>
+</div>
+
+<script>
+document.getElementById("salesForm").addEventListener("submit", function(e){
+    let inputs = document.querySelectorAll("[required]");
+    for(let i=0;i<inputs.length;i++){
+        if(inputs[i].value.trim()===""){
+            alert("Please fill all required fields");
+            e.preventDefault();
+            return false;
+        }
+    }
+});
+</script>
+
+</body>
+</html>

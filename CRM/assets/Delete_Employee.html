@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Delete Employee</title>
+<style>
+  /* Background and Container */
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: white;
+    padding: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    margin: 0;
+  }
+
+  form {
+    background: #fff;
+    padding: 40px 35px;
+    border-radius: 16px;
+    max-width: 480px;
+    width: 100%;
+    box-shadow: 0 12px 28px rgba(79, 70, 229, 0.15);
+    color: #344054;
+    box-sizing: border-box;
+  }
+
+  h2 {
+    text-align: center;
+    font-weight: 700;
+    margin-bottom: 30px;
+    letter-spacing: 1.1px;
+    color: #222e59;
+    font-size: 1.8rem;
+  }
+
+  /* Labels */
+  label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #475467;
+    font-size: 1rem;
+  }
+
+  /* Inputs */
+  input[type="text"],
+  input[type="number"] {
+    box-sizing: border-box;
+    padding: 14px 16px;
+    width: 100%;
+    margin-bottom: 25px;
+    border: 2px solid #d0d5dd;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    color: #344054;
+    background-color: #f9fafb;
+    box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.06);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    outline-offset: 2px;
+  }
+
+  input[type="text"]:focus,
+  input[type="number"]:focus {
+    border-color: #d0d5dd;
+    background-color: #fff;
+    box-shadow: none;
+  }
+
+
+  /* Button */
+  button.clasic-btn,
+button.create-btn {
+  padding: 12px 28px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-size: 1.1em;
+  font-weight: 700;
+  transition: background 0.3s, box-shadow 0.2s;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+button.clasic-btn {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+button.clasic-btn:hover {
+  background: #cbd5e1;
+  box-shadow: 0 4px 15px rgba(88, 117, 144, 0.25);
+}
+
+button.create-btn {
+  background: #2562eb;
+  color: white;
+  box-shadow: 0 6px 16px rgba(37, 98, 235, 0.4);
+}
+
+button.create-btn:hover {
+  background: #1d4ed8;
+  box-shadow: 0 8px 20px rgba(29, 78, 216, 0.6);
+}
+
+</style>
+<script>
+function validateAndSubmit() {
+  const empId = document.getElementById('employee_id').value.trim();
+  const firstName = document.getElementById('first_name').value.trim();
+  const lastName = document.getElementById('last_name').value.trim();
+  if (!empId || !firstName || !lastName) {
+    alert('Please fill Employee ID, First Name, and Last Name.');
+    return false;
+  }
+  return true;
+}
+
+
+
+
+
+function sendHeight() {
+    const height = Math.max(
+        document.body.scrollHeight,
+        document.documentElement.scrollHeight,
+        document.body.offsetHeight
+    );
+    window.parent.postMessage({height: height}, "*");
+}
+
+// Trigger on load, resize, and content changes
+sendHeight();
+window.addEventListener('resize', sendHeight);
+new MutationObserver(sendHeight).observe(document.body, { 
+    childList: true, 
+    subtree: true, 
+    attributes: true 
+});
+
+
+
+
+
+
+</script>
+</head>
+<body>
+<form method="GET" action="Delete_Employee.php" onsubmit="return validateAndSubmit()" novalidate>
+  <h2>Delete Employee</h2>
+  <label for="employee_id">Employee ID:</label>
+  <input type="text" id="employee_id" name="id" required placeholder="Enter Employee ID" />
+  
+  <label for="first_name">First Name:</label>
+  <input type="text" id="first_name" name="first_name" required placeholder="Enter First Name" />
+  
+  <label for="last_name">Last Name:</label>
+  <input type="text" id="last_name" name="last_name" required placeholder="Enter Last Name" />
+  
+ <button type="submit" class="create-btn">Delete Employee</button>
+
+</form>
+</body>
+</html>

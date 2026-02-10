@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Mark Attendance</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f6f9;
+    margin:0;
+}
+
+.content-wrapper{
+    background:#fff;
+    padding:20px;
+}
+
+h2{
+    margin-bottom:20px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    border:1px solid #ccc;
+    padding:10px;
+    text-align:center;
+}
+
+th{
+    background:#155bd5;
+    color:#fff;
+}
+
+button{
+    background:#28a745;
+    color:#fff;
+    padding:10px 20px;
+    border:none;
+    margin-top:15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="content-wrapper">
+<h2>Mark Attendance</h2>
+
+<form method="POST" action="attendance.php">
+<label>Select Date:</label>
+<input type="date" name="date" required>
+
+<table>
+<tr>
+<th>Employee ID</th>
+<th>Employee Name</th>
+<th>Status</th>
+</tr>
+
+<tr>
+<td>1</td>
+<td>Akash </td>
+<td>
+<select name="status[1]">
+<option>Present</option>
+<option>Absent</option>
+</select>
+</td>
+</tr>
+
+<tr>
+<td>2</td>
+<td>Nikesh</td>
+<td>
+<select name="status[2]">
+<option>Present</option>
+<option>Absent</option>
+</select>
+</td>
+</tr>
+</table>
+
+<button type="submit">Save Attendance</button>
+</form>
+</div>
+
+</body>
+</html>

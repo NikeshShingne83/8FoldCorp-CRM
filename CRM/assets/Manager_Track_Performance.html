@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Manager Track Performance</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#fff;
+}
+.box{
+    width:520px;
+    margin:40px auto;
+    padding:25px;
+    border:1px solid #ddd;
+    border-radius:6px;
+}
+h2{text-align:center;}
+label{
+    font-weight:bold;
+    display:block;
+    margin-top:12px;
+}
+.req{color:red;}
+input,textarea{
+    width:100%;
+    padding:10px;
+    margin-top:5px;
+    border:1px solid #ccc;
+    border-radius:4px;
+}
+.btns{
+    text-align:center;
+    margin-top:20px;
+}
+button{
+    padding:10px 22px;
+    border:none;
+    border-radius:4px;
+    cursor:pointer;
+}
+.submit{
+    background:#007bff;
+    color:#fff;
+}
+.clear{
+    background:#6c757d;
+    color:#fff;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+<h2>Track Performance</h2>
+
+<form action="Manager_Track_Performance.php" method="POST" id="performanceForm">
+
+<label>Executive Name <span class="req">*</span></label>
+<input type="text" name="executive_name" required>
+
+<label>Employee ID <span class="req">*</span></label>
+<input type="text" name="employee_id" required>
+
+<label>Total Tasks Assigned <span class="req">*</span></label>
+<input type="number" name="tasks_assigned" required min="1">
+
+<label>Tasks Completed <span class="req">*</span></label>
+<input type="number" name="tasks_completed" required min="0">
+
+<label>Pending Tasks <span class="req">*</span></label>
+<input type="number" name="tasks_pending" required min="0">
+
+<label>Delayed Tasks <span class="req">*</span></label>
+<input type="number" name="tasks_delayed" required min="0">
+
+<label>Manager Comments</label>
+<textarea name="manager_comments"></textarea>
+
+<div class="btns">
+    <button type="submit" name="submitPerformance" class="submit">Submit</button>
+    <button type="reset" class="clear">Clear</button>
+</div>
+
+</form>
+</div>
+
+<script>
+document.getElementById("performanceForm").addEventListener("submit", function (e) {
+
+    let assigned  = Number(document.querySelector("[name='tasks_assigned']").value);
+    let completed = Number(document.querySelector("[name='tasks_completed']").value);
+    let pending   = Number(document.querySelector("[name='tasks_pending']").value);
+    let delayed   = Number(document.querySelector("[name='tasks_delayed']").value);
+
+    if (completed + pending !== assigned) {
+        alert("Completed + Pending must be equal to Assigned tasks");
+        e.preventDefault();
+        return;
+    }
+
+    if (delayed > pending) {
+        alert("Delayed tasks cannot be greater than Pending tasks");
+        e.preventDefault();
+    }
+});
+</script>
+
+</body>
+</html>

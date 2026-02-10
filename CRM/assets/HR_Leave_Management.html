@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Leave Management</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f5f9;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h2 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-top: 12px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+        }
+
+        textarea {
+            resize: none;
+        }
+
+        .btn {
+            margin-top: 15px;
+            padding: 10px 20px;
+            border: none;
+            color: #fff;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn-apply {
+            background: #007bff;
+        }
+
+        .btn-approve {
+            background: #28a745;
+        }
+
+        .btn-reject {
+            background: #dc3545;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background: #007bff;
+            color: #fff;
+        }
+
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- APPLY LEAVE SECTION -->
+    <div class="card">
+        <h2>Apply Leave</h2>
+
+        <form>
+            <label>Employee ID</label>
+            <input type="text" placeholder="Enter Employee ID">
+
+            <label>Employee Name</label>
+            <input type="text" placeholder="Enter Employee Name">
+
+            <label>Leave Type</label>
+            <select>
+                <option>Casual Leave</option>
+                <option>Sick Leave</option>
+                <option>Paid Leave</option>
+                <option>Unpaid Leave</option>
+            </select>
+
+            <label>From Date</label>
+            <input type="date">
+
+            <label>To Date</label>
+            <input type="date">
+
+            <label>Reason</label>
+            <textarea rows="3" placeholder="Enter reason for leave"></textarea>
+
+            <button class="btn btn-apply">Submit Leave</button>
+        </form>
+    </div>
+
+    <!-- LEAVE APPROVAL SECTION -->
+    <div class="card">
+        <h2>Leave Approval</h2>
+
+        <table>
+            <tr>
+                <th>Employee ID</th>
+                <th>Name</th>
+                <th>Leave Type</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+
+            <tr>
+                <td>EMP001</td>
+                <td>Akash</td>
+                <td>Casual Leave</td>
+                <td>20-12-2025</td>
+                <td>21-12-2025</td>
+                <td>Personal Work</td>
+                <td>Pending</td>
+                <td>
+                    <button class="btn btn-approve">Approve</button>
+                    <button class="btn btn-reject">Reject</button>
+                </td>
+            </tr>
+
+            <tr>
+                <td>EMP002</td>
+                <td>Rahul</td>
+                <td>Sick Leave</td>
+                <td>18-12-2025</td>
+                <td>18-12-2025</td>
+                <td>Fever</td>
+                <td>Pending</td>
+                <td>
+                    <button class="btn btn-approve">Approve</button>
+                    <button class="btn btn-reject">Reject</button>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+</div>
+
+</body>
+</html>

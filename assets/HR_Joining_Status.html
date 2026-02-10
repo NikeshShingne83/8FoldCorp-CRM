@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Joining Status - 8Fold Corp CRM</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { 
+            max-width: 900px; 
+            margin: 0 auto; 
+            background: white; 
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header { 
+            background: #2c3e50; 
+            color: white; 
+            padding: 30px; 
+            text-align: center; 
+        }
+        .header h1 { font-size: 2.2em; margin-bottom: 10px; }
+        .form-container { padding: 40px; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 0.95em; }
+        input, select, textarea { 
+            width: 100%; padding: 15px; border: 2px solid #e1e8ed; 
+            border-radius: 8px; font-size: 16px; transition: border-color 0.3s ease; 
+            background: #f8f9fa;
+        }
+        input:focus, select:focus, textarea:focus { 
+            outline: none; border-color: #3498db; box-shadow: 0 0 0 3px rgba(52,152,219,0.1); 
+            background: white;
+        }
+        textarea { resize: vertical; min-height: 100px; }
+        .full-width { grid-column: 1 / -1; }
+        .btn { 
+            background: #27ae60; 
+            color: white; border: none; padding: 18px 40px; 
+            border-radius: 10px; font-size: 1.1em; font-weight: 600; 
+            cursor: pointer; width: 100%;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .btn:disabled { background: #bdc3c7; cursor: not-allowed; }
+        .status-section { background: #ecf0f1; padding: 20px; border-radius: 10px; margin-top: 20px; }
+        .status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; }
+        .success-msg, .error-msg { 
+            padding: 15px; border-radius: 8px; margin: 20px 0; text-align: center; 
+            font-weight: 500; display: none;
+        }
+        .success-msg { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error-msg { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .section-title { 
+            color: #2c3e50; margin: 30px 0 20px 0; padding-bottom: 10px; 
+            border-bottom: 3px solid #3498db; font-size: 1.4em;
+        }
+        @media (max-width: 768px) {
+            .form-grid, .status-grid { grid-template-columns: 1fr; }
+            .form-container { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>HR Joining Status</h1>
+            <p>Track new employee onboarding & joining progress</p>
+        </div>
+        
+        <div class="form-container">
+            <form id="joiningForm" action="HR_Joining_Status.php" method="POST">
+                <!-- Employee Personal Details -->
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Full Name <span style="color: #e74c3c;">*</span></label>
+                        <input type="text" name="full_name" id="full_name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address <span style="color: #e74c3c;">*</span></label>
+                        <input type="email" name="email" id="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" name="phone" id="phone">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Address</label>
+                        <textarea name="address" id="address" placeholder="Full address including street, city, state, country, zip code"></textarea>
+                    </div>
+                </div>
+
+                <!-- Job Position Details -->
+                <h3 class="section-title">Job Position Details</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Job Position <span style="color: #e74c3c;">*</span></label>
+                        <input type="text" name="job_position" id="job_position" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Department <span style="color: #e74c3c;">*</span></label>
+                        <input type="text" name="department" id="department" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Hiring Manager</label>
+                        <input type="text" name="hiring_manager" id="hiring_manager">
+                    </div>
+                </div>
+
+                <!-- Employment Terms -->
+                <h3 class="section-title">Employment Terms</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Start Date <span style="color: #e74c3c;">*</span></label>
+                        <input type="date" name="start_date" id="start_date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Employment Type <span style="color: #e74c3c;">*</span></label>
+                        <select name="employment_type" id="employment_type" required>
+                            <option value="">Select Type</option>
+                            <option value="Full-time">Full-time</option>
+                            <option value="Part-time">Part-time</option>
+                            <option value="Contractor">Contractor</option>
+                            <option value="Intern">Intern</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Base Salary</label>
+                        <input type="number" name="base_salary" id="base_salary" step="0.01" placeholder="Annual CTC">
+                    </div>
+                    <div class="form-group">
+                        <label>Benefits</label>
+                        <textarea name="benefits" id="benefits" placeholder="Health insurance, PF, bonuses, etc."></textarea>
+                    </div>
+                </div>
+
+                <!-- Status Section -->
+                <div class="status-section">
+                    <h3 style="color: #2c3e50; margin-bottom: 15px;">Current Status</h3>
+                    <div class="status-grid">
+                        <div class="form-group">
+                            <label>Time Bond <span style="color: #e74c3c;">*</span></label>
+                            <select name="time_bond" id="time_bond" required>
+                                <option value="">Select</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Documents Collected/Verified <span style="color: #e74c3c;">*</span></label>
+                            <select name="documents_verified" id="documents_verified" required>
+                                <option value="">Select</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Joining Status <span style="color: #e74c3c;">*</span></label>
+                            <select name="joining_status" id="joining_status" required>
+                                <option value="">Select Status</option>
+                                <option value="Offer Accepted/Pending Documents">Offer Accepted/Pending Documents</option>
+                                <option value="Onboarding Scheduled/In Progress">Onboarding Scheduled/In Progress</option>
+                                <option value="Joined/Active">Joined/Active</option>
+                                <option value="Did Not Join">Did Not Join</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Offer Letter Status <span style="color: #e74c3c;">*</span></label>
+                            <select name="offer_status" id="offer_status" required>
+                                <option value="">Select Status</option>
+                                <option value="Sent">Sent</option>
+                                <option value="Accepted">Accepted</option>
+                                <option value="Rejected">Rejected</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn" id="submitBtn">Save Joining Status</button>
+            </form>
+
+            <div id="successMsg" class="success-msg"></div>
+            <div id="errorMsg" class="error-msg"></div>
+        </div>
+    </div>
+
+    <script>
+        // Set minimum date to today
+        document.getElementById('start_date').min = new Date().toISOString().split('T')[0];
+
+        // Form submission
+        document.getElementById('joiningForm').addEventListener('submit', function(e) {
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Saving...';
+        });
+
+        // Email validation
+        document.getElementById('email').addEventListener('blur', function() {
+            const email = this.value;
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (email && !emailRegex.test(email)) {
+                this.style.borderColor = '#e74c3c';
+            } else {
+                this.style.borderColor = '#e1e8ed';
+            }
+        });
+    </script>
+</body>
+</html>

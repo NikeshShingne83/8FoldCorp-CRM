@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>View Assign Leads</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #fff;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1400px;
+    margin: auto;
+    border-radius: 10px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.header {
+    background: linear-gradient(135deg,#4facfe,#00f2fe);
+    color: #fff;
+    padding: 25px;
+    text-align: center;
+}
+
+.count {
+    margin-top: 8px;
+    font-size: 18px;
+}
+
+.table-box {
+    padding: 20px;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    background: #333;
+    color: #fff;
+    padding: 12px;
+    text-align: left;
+}
+
+td {
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+tr:nth-child(even) {
+    background: #f9f9f9;
+}
+
+.loading, .nodata {
+    text-align: center;
+    padding: 40px;
+    color: #666;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>📋 Assigned Leads</h1>
+        <div class="count" id="leadCount">Loading...</div>
+    </div>
+
+    <div class="table-box">
+        <div class="loading" id="loading">Loading leads...</div>
+        <div id="tableArea"></div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", fetchLeads);
+
+function fetchLeads() {
+    fetch("Manager_view_Assign_Leads.php")
+        .then(response => response.json())
+        .then(data => showLeads(data))
+        .catch(() => {
+            document.getElementById("tableArea").innerHTML =
+                "<div class='nodata'>❌ Error loading data</div>";
+        });
+}
+
+function showLeads(leads) {
+    document.getElementById("loading").style.display = "none";
+
+    if (!leads || leads.length === 0) {
+        document.getElementById("tableArea").innerHTML =
+            "<div class='nodata'>📭 No leads found</div>";
+        document.getElementById("leadCount").innerText = "Total Leads: 0";
+        return;
+    }
+
+    document.getElementById("leadCount").innerText =
+        "Total Leads: " + leads.length;
+
+    let html = `
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Lead Name</th>
+                    <th>Company</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                    <th>Assign Date</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+    leads.forEach(l => {
+        html += `
+            <tr>
+                <td>${l.id}</td>
+                <td><b>${l.lead_name}</b></td>
+                <td>${l.company}</td>
+                <td>${l.email}</td>
+                <td>${l.phone}</td>
+                <td>${l.followup_status}</td>
+                <td>${l.assign_date}</td>
+                <td>${new Date(l.created_at).toLocaleDateString()}</td>
+            </tr>
+        `;
+    });
+
+    html += "</tbody></table>";
+    document.getElementById("tableArea").innerHTML = html;
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Interview Scheduling - CRM</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: white;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+        
+        .panel {
+            padding: 40px;
+            border-right: 1px solid #eee;
+        }
+        
+        .panel:last-child {
+            border-right: none;
+        }
+        
+        .panel h2 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 1.5em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .medium-group {
+            position: relative;
+        }
+        
+        .other-textbox {
+            display: none;
+            margin-top: 10px;
+        }
+        
+        .other-textbox.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .submit-btn {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 30px 40px;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            .panel {
+                border-right: none;
+                border-bottom: 1px solid #eee;
+            }
+            .panel:last-child {
+                border-bottom: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>HR Interview Scheduler</h1>
+            <p>Schedule interviews efficiently with integrated candidate and interviewer information</p>
+        </div>
+        
+        <form id="interviewForm" method="POST" action="HR_Schedule_Interview.php">
+            <div class="content">
+                <div class="panel">
+                    <h2>Candidate Information</h2>
+                    
+                    <div class="form-group">
+                        <label for="candidateName">Candidate Name *</label>
+                        <input type="text" id="candidateName" name="candidate_name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="contactInfo">Contact Information</label>
+                        <input type="text" id="contactInfo" name="contact_info" placeholder="Additional contact details">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone">Phone *</label>
+                        <input type="tel" id="phone" name="phone" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="location">Location</label>
+                        <input type="text" id="location" name="location" placeholder="City, State">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="zipcode">Zip Code</label>
+                        <input type="text" id="zipcode" name="zipcode" placeholder="12345">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="roleApplied">Role Applied For *</label>
+                        <input type="text" id="roleApplied" name="role_applied" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="medium">Interview Medium *</label>
+                        <div class="medium-group">
+                            <select id="medium" name="medium" required>
+                                <option value="">Select Medium</option>
+                                <option value="Zoom">Zoom</option>
+                                <option value="Google Meet">Google Meet</option>
+                                <option value="Microsoft Teams">Microsoft Teams</option>
+                                <option value="Cisco Webex">Cisco Webex</option>
+                                <option value="others">Others</option>
+                            </select>
+                            <div class="form-group other-textbox" id="otherMedium">
+                                <input type="text" id="otherMediumInput" name="other_medium" placeholder="Specify other medium">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="panel">
+                    <h2>Interviewer Information</h2>
+                    
+                    <div class="form-group">
+                        <label for="interviewerName">Interviewer Name *</label>
+                        <input type="text" id="interviewerName" name="interviewer_name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="dateTime">Date and Time *</label>
+                        <input type="datetime-local" id="dateTime" name="date_time" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="agenda">Interview Agenda</label>
+                        <textarea id="agenda" name="agenda" placeholder="Describe the interview agenda, topics, and objectives..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="status">Status *</label>
+                        <select id="status" name="status" required>
+                            <option value="">Select Status</option>
+                            <option value="Scheduled">Scheduled</option>
+                            <option value="Confirmed">Confirmed</option>
+                            <option value="Rescheduled">Rescheduled</option>
+                            <option value="Canceled">Canceled</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <button type="submit" class="submit-btn">Schedule Interview</button>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Dynamic "Others" medium handling
+            document.getElementById('medium').addEventListener('change', function() {
+                const otherTextbox = document.getElementById('otherMedium');
+                const otherInput = document.getElementById('otherMediumInput');
+                
+                if (this.value === 'others') {
+                    otherTextbox.classList.add('show');
+                    otherInput.required = true;
+                } else {
+                    otherTextbox.classList.remove('show');
+                    otherInput.required = false;
+                    otherInput.value = '';
+                }
+            });
+
+            // Form validation for "others" medium
+            document.getElementById('interviewForm').addEventListener('submit', function(e) {
+                const medium = document.getElementById('medium').value;
+                const otherInput = document.getElementById('otherMediumInput');
+                
+                if (medium === 'others' && !otherInput.value.trim()) {
+                    e.preventDefault();
+                    alert('Please specify the other medium.');
+                    return false;
+                }
+            });
+
+            // Phone number auto-formatting
+            document.getElementById('phone').addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                if (value.length >= 10) {
+                    value = value.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3');
+                }
+                e.target.value = value;
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>View Track Performance</title>
+
+<style>
+body{font-family:Arial;background:#fff;}
+.container{
+    max-width:1200px;
+    margin:30px auto;
+    box-shadow:0 0 15px rgba(0,0,0,.1);
+    border-radius:10px;
+}
+.header{
+    padding:25px;
+    background:linear-gradient(135deg,#28a745,#6fda44);
+    color:#fff;
+    text-align:center;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+th{
+    background:#333;
+    color:#fff;
+    padding:12px;
+}
+td{
+    padding:12px;
+    text-align:center;
+    border-bottom:1px solid #eee;
+}
+tr:nth-child(even){background:#f9f9f9;}
+.loading{text-align:center;padding:40px;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2>ðŸ“Š Manager Track Performance</h2>
+        <p id="count">Loading...</p>
+    </div>
+
+    <div id="loading" class="loading">Loading performance data...</div>
+    <div id="tableBox"></div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", fetchPerformance);
+
+function fetchPerformance(){
+    fetch("Manager_view_Track_Performance.php")
+    .then(res => res.json())
+    .then(data => renderTable(data))
+    .catch(()=>{
+        document.getElementById("loading").innerHTML="Error loading performance";
+    });
+}
+
+function renderTable(data){
+    document.getElementById("loading").style.display="none";
+    document.getElementById("count").innerText = "Total Records: " + data.length;
+
+    if(data.length === 0){
+        document.getElementById("tableBox").innerHTML =
+            "<p style='text-align:center;padding:30px'>No performance records found</p>";
+        return;
+    }
+
+    let html = `
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Executive Name</th>
+            <th>Employee ID</th>
+            <th>Assigned</th>
+            <th>Completed</th>
+            <th>Pending</th>
+            <th>Delayed</th>
+            <th>Comments</th>
+        </tr>`;
+
+    data.forEach(p=>{
+        html += `
+        <tr>
+            <td>${p.id}</td>
+            <td>${p.executive_name}</td>
+            <td>${p.employee_id}</td>
+            <td>${p.tasks_assigned}</td>
+            <td>${p.tasks_completed}</td>
+            <td>${p.tasks_pending}</td>
+            <td>${p.tasks_delayed}</td>
+            <td>${p.manager_comments ?? ''}</td>
+        </tr>`;
+    });
+
+    html += "</table>";
+    document.getElementById("tableBox").innerHTML = html;
+}
+</script>
+
+</body>
+</html>

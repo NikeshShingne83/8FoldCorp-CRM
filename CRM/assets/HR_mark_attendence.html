@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Mark Attendance</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 600px;
+            background: #fff;
+            padding: 25px;
+            margin: auto;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-top: 15px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+        }
+
+        button {
+            margin-top: 20px;
+            width: 100%;
+            padding: 12px;
+            background: #007bff;
+            color: #fff;
+            border: none;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Mark Attendance</h2>
+
+    <form>
+        <label>Employee ID</label>
+        <input type="text" placeholder="Enter Employee ID">
+
+        <label>Employee Name</label>
+        <input type="text" placeholder="Enter Employee Name">
+
+        <label>Date</label>
+        <input type="date">
+
+        <label>Status</label>
+        <select>
+            <option>Present</option>
+            <option>Absent</option>
+            <option>Half Day</option>
+            <option>Leave</option>
+        </select>
+
+        <button type="submit">Submit Attendance</button>
+    </form>
+</div>
+
+</body>
+</html>

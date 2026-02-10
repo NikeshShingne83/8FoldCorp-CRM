@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CRM Email Analytics</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background: White;
+      color: #111827;
+      min-height: 100vh;
+    }
+
+    .dashboard-wrapper {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 20px 40px;
+    }
+
+    .title {
+      margin-bottom: 24px;
+    }
+
+    .title h1 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #111827;
+    }
+
+    .title span {
+      font-size: 0.9rem;
+      color: #6b7280;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 32px 60px;
+    }
+
+    .kpi-card {
+      text-align: center;
+    }
+
+    .kpi-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      font-size: 22px;
+      color: #1d4ed8;
+      background: #eef3ff;
+    }
+
+    .kpi-icon.green {
+      color: #16a34a;
+      border-color: #a7f3d0;
+      background: #ecfdf5;
+    }
+
+    .kpi-icon.red {
+      color: #dc2626;
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .kpi-value {
+      font-size: 2.1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .kpi-label {
+      font-size: 0.95rem;
+      color: #6b7280;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .status {
+      margin-top: 24px;
+      font-size: 0.9rem;
+      color: #6b7280;
+      text-align: center;
+    }
+
+    .section-divider {
+      margin: 32px 0;
+      border: none;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px 30px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-wrapper">
+
+    <!-- INFO MAILBOX -->
+    <div class="title">
+      <h1>Email Analytics</h1>
+      <span>Mailbox: info@8foldcorp.com</span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <a href="img/icons/CRM-Email-icon-1.png">
+          <img src="img/icons/CRM-Email-icon-1.png" alt="CRM Email Icon" class="kpi-icon" />
+        </a>
+        <div class="kpi-value" id="info-total-emails">0</div>
+        <div class="kpi-label">Total Emails</div>
+      </div>
+      <div class="kpi-card">
+        <a href="img/icons/CRM-Email-icon-2.png">
+          <img src="img/icons/CRM-Email-icon-2.png" alt="CRM Email Icon" class="kpi-icon" />
+        </a>
+        <div class="kpi-value" id="info-emails-sent">0</div>
+        <div class="kpi-label">Emails Sent</div>
+      </div>
+      <div class="kpi-card">
+        <a href="img/icons/CRM-Email-icon-3.png">
+          <img src="img/icons/CRM-Email-icon-3.png" alt="CRM Email Icon" class="kpi-icon" />
+        </a>
+        <div class="kpi-value" id="info-emails-delivered">0</div>
+        <div class="kpi-label">Emails Delivered</div>
+      </div>
+      <div class="kpi-card">
+        <a href="img/icons/CRM-Email-icon-4.png">
+          <img src="img/icons/CRM-Email-icon-4.png" alt="CRM Email Icon" class="kpi-icon" />
+        </a>
+        <div class="kpi-value" id="info-emails-opened">0</div>
+        <div class="kpi-label">Emails Opened</div>
+      </div>
+      <div class="kpi-card">
+        <a href="img/icons/CRM-Email-icon-5.png">
+          <img src="img/icons/CRM-Email-icon-5.png" alt="CRM Email Icon" class="kpi-icon" />
+        </a>
+        <div class="kpi-value" id="info-emails-clicked">0</div>
+        <div class="kpi-label">Emails Clicked</div>
+      </div>
+      <div class="kpi-card">
+        <a href="img/icons/CRM-Email-icon-6.png">
+          <img src="img/icons/CRM-Email-icon-6.png" alt="CRM Email Icon" class="kpi-icon" />
+        </a>
+        <div class="kpi-value" id="info-emails-bounce">0</div>
+        <div class="kpi-label">Emails Bounce</div>
+      </div>
+    </div>
+
+    <div class="status" id="info-status-text">Loading metrics from mailbox…</div>
+
+    <hr class="section-divider" />
+
+    <!-- HR MAILBOX -->
+    <div class="title">
+      <h1>Email Analytics</h1>
+      <span>Mailbox: hr@8foldcorp.com</span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <a href="img/icons/CRM-Email-icon-1.png">
+          <img src="img/icons/CRM-Email-icon-1.png" alt="CRM Email Icon" class="kpi-icon" />
+        </a>
+        <div class="kpi-value" id="hr-total-emails">0</div>
+        <div class="kpi-label">Total Emails</div>
+      </div>
+      <div class="kpi-card">
+        <a href="img/icons/CRM-Email-icon-2.png">
+          <img src="img/icons/CRM-Email-icon-2.png" alt="CRM Email Icon" class="kpi-icon" />
+        </a>
+        <div class="kpi-value" id="hr-emails-sent">0</div>
+        <div class="kpi-label">Emails Sent</div>
+      </div>
+      <div class="kpi-card">
+        <a href="img/icons/CRM-Email-icon-3.png">
+          <img src="img/icons/CRM-Email-icon-3.png" alt="CRM Email Icon" class="kpi-icon" />
+        </a>
+        <div class="kpi-value" id="hr-emails-delivered">0</div>
+        <div class="kpi-label">Emails Delivered</div>
+      </div>
+      <div class="kpi-card">
+        <a href="img/icons/CRM-Email-icon-4.png">
+          <img src="img/icons/CRM-Email-icon-4.png" alt="CRM Email Icon" class="kpi-icon" />
+        </a>
+        <div class="kpi-value" id="hr-emails-opened">0</div>
+        <div class="kpi-label">Emails Opened</div>
+      </div>
+      <div class="kpi-card">
+        <a href="img/icons/CRM-Email-icon-5.png">
+          <img src="img/icons/CRM-Email-icon-5.png" alt="CRM Email Icon" class="kpi-icon" />
+        </a>
+        <div class="kpi-value" id="hr-emails-clicked">0</div>
+        <div class="kpi-label">Emails Clicked</div>
+      </div>
+      <div class="kpi-card">
+        <a href="img/icons/CRM-Email-icon-6.png">
+          <img src="img/icons/CRM-Email-icon-6.png" alt="CRM Email Icon" class="kpi-icon" />
+        </a>
+        <div class="kpi-value" id="hr-emails-bounce">0</div>
+        <div class="kpi-label">Emails Bounce</div>
+      </div>
+    </div>
+
+    <div class="status" id="hr-status-text">Loading metrics from mailbox…</div>
+  </div>
+
+  <script>
+    async function fetchMailboxMetrics(prefix, mailbox) {
+      const statusEl = document.getElementById(prefix + '-status-text');
+
+      try {
+        statusEl.textContent = 'Loading metrics from mailbox…';
+
+        const res  = await fetch(
+          'CRM-Email.php?mailbox=' +
+          encodeURIComponent(mailbox) +
+          '&ts=' + Date.now()
+        );
+        const text = await res.text();
+        console.log(prefix.toUpperCase() + ' RAW RESPONSE:', text);
+
+        if (!res.ok) {
+          throw new Error('HTTP ' + res.status + ' | ' + text);
+        }
+
+        const data = JSON.parse(text);
+        if (data.error) {
+          throw new Error(data.error);
+        }
+
+        const m = data.metrics || {};
+
+        document.getElementById(prefix + '-total-emails').textContent     = m.totalEmails ?? 0;
+        document.getElementById(prefix + '-emails-sent').textContent      = m.sent ?? 0;
+        document.getElementById(prefix + '-emails-delivered').textContent = m.delivered ?? 0;
+        document.getElementById(prefix + '-emails-opened').textContent    = m.opened ?? 0;
+        document.getElementById(prefix + '-emails-clicked').textContent   = m.clicked ?? 0;
+        document.getElementById(prefix + '-emails-bounce').textContent    = m.bounced ?? 0;
+
+        statusEl.textContent = 'Last updated: ' + new Date().toLocaleTimeString();
+      } catch (err) {
+        statusEl.textContent = 'Error loading metrics: ' + err.message;
+      }
+    }
+
+    function refreshAll() {
+      fetchMailboxMetrics('info', 'info@8foldcorp.com');
+      fetchMailboxMetrics('hr',   'hr@8foldcorp.com');
+    }
+
+    refreshAll();
+    setInterval(refreshAll, 30000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Management Form</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: white;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .form-container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        input[type="text"], input[type="date"], input[type="time"], select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background: #ccc;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background: #4CAF50;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(30px);
+        }
+
+        .reminder-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .popup-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .popup-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a67d8;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* NEW BUTTON CSS */
+        button.clasic-btn, button.create-btn {
+            padding: 12px 28px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 700;
+            transition: background 0.3s, box-shadow 0.2s;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        button.create-btn {
+            width: 100%;
+            background: #2562eb;
+            color: white;
+            box-shadow: 0 6px 16px rgba(37, 98, 235, 0.4);
+        }
+
+        button.create-btn:hover {
+            background: #1d4ed8;
+            box-shadow: 0 8px 20px rgba(29, 78, 216, 0.6);
+            transform: translateY(-2px);
+        }
+
+        /* Success Alert */
+        .success-alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+            z-index: 10000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            font-weight: 600;
+        }
+        .success-alert.show {
+            transform: translateX(0);
+        }
+
+        @media (max-width: 480px) {
+            .form-container {
+                padding: 20px;
+                margin: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Success Alert -->
+    <div id="successAlert" class="success-alert">Task created successfully!</div>
+
+    <div class="form-container">
+        <h1>Create New Task</h1>
+        <form id="taskForm" method="POST" action="Create_Task.php">
+            <div class="form-group">
+                <label for="taskOwner">Task Owner</label>
+                <input type="text" id="taskOwner" name="taskOwner" required>
+            </div>
+
+            <div class="form-group">
+                <label for="subject">Subject</label>
+                <input type="text" id="subject" name="subject" required>
+            </div>
+
+            <div class="form-group">
+                <label for="dueDate">Due Date</label>
+                <input type="date" id="dueDate" name="dueDate" required>
+            </div>
+
+            <div class="form-group">
+                <label for="contact">Contact</label>
+                <input type="text" id="contact" name="contact">
+            </div>
+
+            <div class="form-group">
+                <label for="account">Account</label>
+                <input type="text" id="account" name="account">
+            </div>
+
+            <div class="form-group">
+                <label for="status">Status</label>
+                <select id="status" name="status" required>
+                    <option value="">Select Status</option>
+                    <option value="Not Started">Not Started</option>
+                    <option value="Deferred">Deferred</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Wait for Input">Wait for Input</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="priority">Priority</label>
+                <select id="priority" name="priority" required>
+                    <option value="">Select Priority</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Reminder</label>
+                <div class="toggle-container">
+                    <span>Off</span>
+                    <div class="toggle-switch" id="reminderToggle">
+                        <div class="toggle-slider"></div>
+                    </div>
+                    <span>On</span>
+                </div>
+                <input type="hidden" id="reminderDate" name="reminder_date">
+                <input type="hidden" id="reminderTime" name="reminder_time">
+                <input type="hidden" id="reminderMethod" name="reminder_method">
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" placeholder="Enter task description..."></textarea>
+            </div>
+
+            <button type="submit" class="create-btn">Create Task</button>
+        </form>
+    </div>
+
+    <!-- Reminder Popup -->
+    <div class="reminder-popup" id="reminderPopup">
+        <div class="popup-content">
+            <h3>Set Reminder</h3>
+            <div class="form-group">
+                <label for="reminderDatePopup">Reminder Date</label>
+                <input type="date" id="reminderDatePopup">
+            </div>
+            <div class="form-group">
+                <label for="reminderTimePopup">Reminder Time</label>
+                <input type="time" id="reminderTimePopup">
+            </div>
+            <div class="form-group">
+                <label for="reminderMethodPopup">Method</label>
+                <select id="reminderMethodPopup">
+                    <option value="popup">Popup</option>
+                    <option value="email">Email</option>
+                </select>
+            </div>
+            <div class="popup-buttons">
+                <button type="button" class="btn btn-secondary" id="cancelReminder">Cancel</button>
+                <button type="button" class="btn btn-primary" id="setReminder">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Toggle switch functionality
+        const toggle = document.getElementById('reminderToggle');
+        const popup = document.getElementById('reminderPopup');
+        let reminderActive = false;
+
+        toggle.addEventListener('click', function() {
+            reminderActive = !reminderActive;
+            toggle.classList.toggle('active', reminderActive);
+            if (reminderActive) {
+                popup.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+        });
+
+        document.getElementById('cancelReminder').addEventListener('click', function() {
+            toggle.classList.remove('active');
+            reminderActive = false;
+            popup.style.display = 'none';
+            document.body.style.overflow = 'auto';
+            clearReminderFields();
+        });
+
+        document.getElementById('setReminder').addEventListener('click', function() {
+            const date = document.getElementById('reminderDatePopup').value;
+            const time = document.getElementById('reminderTimePopup').value;
+            const method = document.getElementById('reminderMethodPopup').value;
+            
+            if (date && time) {
+                document.getElementById('reminderDate').value = date;
+                document.getElementById('reminderTime').value = time;
+                document.getElementById('reminderMethod').value = method;
+                popup.style.display = 'none';
+                document.body.style.overflow = 'auto';
+                toggle.classList.add('active');
+                reminderActive = true;
+            } else {
+                alert('Please select date and time');
+            }
+        });
+
+        function clearReminderFields() {
+            document.getElementById('reminderDate').value = '';
+            document.getElementById('reminderTime').value = '';
+            document.getElementById('reminderMethod').value = '';
+        }
+
+        popup.addEventListener('click', function(e) {
+            if (e.target === popup) {
+                toggle.classList.remove('active');
+                reminderActive = false;
+                popup.style.display = 'none';
+                document.body.style.overflow = 'auto';
+                clearReminderFields();
+            }
+        });
+
+        // Success Alert
+        function showSuccessAlert() {
+            const alert = document.getElementById('successAlert');
+            alert.classList.add('show');
+            setTimeout(() => alert.classList.remove('show'), 3000);
+        }
+
+        window.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('success') === '1') {
+                showSuccessAlert();
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+        });
+    </script>
+</body>
+</html>

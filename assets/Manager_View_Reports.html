@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>View Reports</title>
+
+<style>
+body{font-family:Arial;background:#fff;}
+.container{
+    max-width:1200px;
+    margin:30px auto;
+    background:#fff;
+    box-shadow:0 0 15px rgba(0,0,0,.1);
+    border-radius:10px;
+}
+.header{
+    padding:25px;
+    background:linear-gradient(135deg,#7f7fd5,#86a8e7,#91eae4);
+    color:#fff;
+    text-align:center;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+th{
+    background:#333;
+    color:#fff;
+    padding:12px;
+}
+td{
+    padding:12px;
+    border-bottom:1px solid #eee;
+}
+tr:nth-child(even){background:#f9f9f9;}
+.loading{text-align:center;padding:40px;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2>📊 Manager Reports</h2>
+        <p id="count">Loading...</p>
+    </div>
+
+    <div id="loading" class="loading">Loading reports...</div>
+    <div id="tableBox"></div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", fetchReports);
+
+function fetchReports(){
+    fetch("Manager_View_Reports.php")
+    .then(res => res.json())
+    .then(data => renderTable(data))
+    .catch(() => {
+        document.getElementById("loading").innerHTML = "❌ Error loading reports";
+    });
+}
+
+function renderTable(data){
+    document.getElementById("loading").style.display="none";
+    document.getElementById("count").innerText = "Total Reports: " + data.length;
+
+    if(data.length === 0){
+        document.getElementById("tableBox").innerHTML =
+            "<p style='text-align:center;padding:30px'>No reports found</p>";
+        return;
+    }
+
+    let html = `
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Type</th>
+            <th>Title</th>
+            <th>Period</th>
+            <th>Generated For</th>
+            <th>Created By</th>
+            <th>Date</th>
+        </tr>
+    `;
+
+    data.forEach(r=>{
+        html += `
+        <tr>
+            <td>${r.id}</td>
+            <td>${r.report_type}</td>
+            <td>${r.report_title}</td>
+            <td>${r.report_period}</td>
+            <td>${r.generated_for}</td>
+            <td>${r.created_by}</td>
+            <td>${r.report_date}</td>
+        </tr>`;
+    });
+
+    html += "</table>";
+    document.getElementById("tableBox").innerHTML = html;
+}
+</script>
+
+</body>
+</html>

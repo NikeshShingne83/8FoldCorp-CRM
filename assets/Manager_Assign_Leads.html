@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Assign Lead</title>
+
+<style>
+body { font-family: Arial; background: #fff; }
+
+.box {
+    width: 520px;
+    margin: 40px auto;
+    padding: 25px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+h2 { text-align: center; }
+
+label {
+    font-weight: bold;
+    display: block;
+    margin-top: 12px;
+}
+
+.req { color: red; }
+
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.btns {
+    text-align: center;
+    margin-top: 20px;
+}
+
+button {
+    padding: 10px 25px;
+    background: #007bff;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 15px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+<h2>Assign Lead</h2>
+
+<form action="Manager_Assign_Leads.php" method="POST" id="leadForm">
+
+<label>Lead Name <span class="req">*</span></label>
+<input type="text" name="lead_name" id="lead_name">
+
+<label>Company <span class="req">*</span></label>
+<select name="company" id="company">
+    <option value="">-- Select --</option>
+    <option>TCS</option>
+    <option>Infosys</option>
+    <option>Reliance</option>
+    <option>Mahindra</option>
+    <option>Jio Telecom</option>
+    <option>8Fold Corp</option>
+    <option>Other</option>
+</select>
+
+<label>Email <span class="req">*</span></label>
+<input type="email" name="email" id="email">
+
+<label>Phone <span class="req">*</span></label>
+<input type="text" name="phone" id="phone" maxlength="10">
+
+<label>Follow-Up Status <span class="req">*</span></label>
+<select name="followup_status" id="status">
+    <option value="">-- Select --</option>
+    <option>Converted</option>
+    <option>In Progress</option>
+    <option>Not Interested</option>
+    <option>Follow-Up Required</option>
+</select>
+
+<label>Assign Date <span class="req">*</span></label>
+<input type="date" name="assign_date" id="assign_date">
+
+<div class="btns">
+    <button type="submit" name="submitLead">Assign Lead</button>
+</div>
+
+</form>
+</div>
+
+<script>
+document.getElementById("leadForm").addEventListener("submit", function(e){
+    let lead = lead_name.value.trim();
+    let comp = company.value;
+    let mail = email.value.trim();
+    let ph   = phone.value.trim();
+    let stat = status.value;
+    let dt   = assign_date.value;
+
+    if(
+        lead=="" || comp=="" || mail=="" ||
+        ph=="" || stat=="" || dt==""
+    ){
+        alert("Please fill all required fields");
+        e.preventDefault();
+    }
+});
+</script>
+
+</body>
+</html>

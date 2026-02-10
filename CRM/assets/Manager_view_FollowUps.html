@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>View Follow Ups</title>
+
+<style>
+body{font-family:Arial;background:#fff;}
+.container{
+    max-width:1200px;
+    margin:30px auto;
+    background:#fff;
+    box-shadow:0 0 15px rgba(0,0,0,.1);
+    border-radius:10px;
+}
+.header{
+    padding:25px;
+    background:linear-gradient(135deg,#43cea2,#185a9d);
+    color:#fff;
+    text-align:center;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+th{
+    background:#333;
+    color:#fff;
+    padding:12px;
+}
+td{
+    padding:12px;
+    border-bottom:1px solid #eee;
+    text-align:center;
+}
+tr:nth-child(even){background:#f9f9f9;}
+.loading{text-align:center;padding:40px;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2>📌 Manager Follow Ups</h2>
+        <p id="count">Loading...</p>
+    </div>
+
+    <div id="loading" class="loading">Loading follow-ups...</div>
+    <div id="tableBox"></div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", fetchFollowUps);
+
+function fetchFollowUps(){
+    fetch("Manager_view_FollowUps.php")
+    .then(res => res.json())
+    .then(data => renderTable(data))
+    .catch(() => {
+        document.getElementById("loading").innerHTML = "❌ Error loading follow-ups";
+    });
+}
+
+function renderTable(data){
+    document.getElementById("loading").style.display="none";
+    document.getElementById("count").innerText = "Total Follow Ups: " + data.length;
+
+    if(data.length === 0){
+        document.getElementById("tableBox").innerHTML =
+            "<p style='text-align:center;padding:30px'>No follow-ups found</p>";
+        return;
+    }
+
+    let html = `
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Task / Lead ID</th>
+            <th>Employee</th>
+            <th>Client</th>
+            <th>Type</th>
+            <th>Follow Date</th>
+            <th>Remarks</th>
+            <th>Next Follow Date</th>
+        </tr>
+    `;
+
+    data.forEach(f=>{
+        html += `
+        <tr>
+            <td>${f.id}</td>
+            <td>${f.task_id}</td>
+            <td>${f.employee_name}</td>
+            <td>${f.client_name}</td>
+            <td>${f.follow_type}</td>
+            <td>${f.follow_date}</td>
+            <td>${f.remarks}</td>
+            <td>${f.next_follow_date}</td>
+        </tr>`;
+    });
+
+    html += "</table>";
+    document.getElementById("tableBox").innerHTML = html;
+}
+</script>
+
+</body>
+</html>

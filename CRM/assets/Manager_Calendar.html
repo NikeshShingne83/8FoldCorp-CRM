@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>CRM Manager Calendar</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .main-container {
+            display: flex;
+            gap: 24px;
+            max-width: 1150px;
+            margin: 0 auto;
+        }
+
+        .side-panel {
+            flex-shrink: 0;
+            width: 260px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .top-actions {
+            background: #fff;
+            border-radius: 8px;
+            padding: 12px 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .event-btn {
+            background: #3498db;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 14px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.25s;
+        }
+        .event-btn:hover { background: #2980b9; }
+        .meeting-btn {
+            background: #27ae60;
+        }
+        .meeting-btn:hover { background: #229954; }
+
+        .legend-panel,
+        .details-panel {
+            background: #fff;
+            border-radius: 8px;
+            padding: 16px 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .legend-panel h3,
+        .details-panel h3 {
+            margin: 0 0 10px 0;
+            font-size: 15px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .legend-color {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+        }
+        .legend-employee { background: #27ae60; }
+        .legend-deal     { background: #f39c12; }
+        .legend-task     { background: #e74c3c; }
+        .legend-lead     { background: #0353a4; }
+        .legend-contact  { background: #a5a58d; }
+        .legend-sales    { background: #6a4c93; }
+        .legend-report   { background: #778da9; }
+        .legend-event    { background: #5dade2; }
+        .legend-meeting  { background: #27ae60; }
+        .legend-label {
+            font-size: 13px;
+            color: #555;
+        }
+
+        .details-content {
+            font-size: 12px;
+            color: #444;
+            line-height: 1.4;
+            white-space: normal;
+        }
+        .details-placeholder {
+            font-size: 12px;
+            color: #888;
+            font-style: italic;
+        }
+
+        .calendar-container {
+            flex: 1;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .calendar-header h2 {
+            margin: 0 20px;
+            font-weight: 500;
+            font-size: 24px;
+            color: #333;
+        }
+        .nav-btn {
+            background: #3498db;
+            color: #fff;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .nav-btn:hover { background: #2980b9; }
+
+        .calendar {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+        .calendar th {
+            background: #f8f9fa;
+            padding: 12px 4px;
+            font-weight: 600;
+            border-bottom: 2px solid #dee2e6;
+            color: #495057;
+            font-size: 14px;
+            text-align: center;
+        }
+        .calendar td {
+            height: 120px;
+            vertical-align: top;
+            border: 1px solid #e9ecef;
+            padding: 6px;
+            position: relative;
+            background: #fff;
+            overflow: visible;
+            z-index: 1;
+        }
+        .calendar td.other-month {
+            background: #f8f9fa;
+            color: #adb5bd;
+        }
+        .day-number {
+            font-size: 14px;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 6px;
+        }
+
+        .event-label {
+            display: inline-block;
+            position: relative;
+            font-size: 11px;
+            padding: 4px 6px;
+            margin: 2px 0;
+            border-radius: 4px;
+            color: #fff;
+            cursor: pointer;
+            line-height: 1.2;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 10;
+            margin-right: 2px;
+        }
+        .event-label span { display: inline; }
+        .event-label.employee { background: #27ae60; }
+        .event-label.deal     { background: #f39c12; }
+        .event-label.task     { background: #e74c3c; }
+        .event-label.custom   { background: #5dade2; }
+        .event-label.meeting  { background: #27ae60; }
+        .event-label.lead     { background: #0353a4; }
+        .event-label.contact  { background: #a5a58d; color: #333; }
+        .event-label.sales    { background: #6a4c93; }
+        .event-label.report   { background: #778da9; }
+
+        .event-tooltip {
+            display: none;
+            position: absolute;
+            top: 110%;
+            left: 0;
+            right: 0;
+            margin: 0 auto;
+            background: #1a1a1a;
+            color: #fff;
+            border-radius: 6px;
+            padding: 8px;
+            font-size: 12px;
+            line-height: 1.4;
+            white-space: normal;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            z-index: 10000;
+            max-width: 260px;
+            pointer-events: none;
+        }
+        .event-tooltip::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: 20px;
+            border: 5px solid transparent;
+            border-bottom-color: #1a1a1a;
+        }
+        .event-label:hover .event-tooltip {
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            color: #7f8c8d;
+            font-style: italic;
+            padding: 40px;
+        }
+
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.35);
+            z-index: 20000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal {
+            background: #fff;
+            border-radius: 8px;
+            padding: 16px 18px;
+            width: 320px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.3);
+        }
+        .modal h3 {
+            margin: 0 0 10px 0;
+            font-size: 16px;
+            color: #333;
+        }
+        .modal-row {
+            margin-bottom: 8px;
+        }
+        .modal-row label {
+            font-size: 12px;
+            display: block;
+            margin-bottom: 2px;
+            color: #333;
+        }
+        .modal-row input, .modal-row select {
+            width: 100%;
+            padding: 5px 6px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            font-size: 12px;
+        }
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .btn-small {
+            padding: 6px 10px;
+            border-radius: 4px;
+            border: none;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background: #3498db;
+            color: #fff;
+        }
+        .btn-secondary {
+            background: #bdc3c7;
+            color: #2c3e50;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+            }
+            .side-panel {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="main-container">
+    <div class="side-panel">
+        <div class="top-actions">
+            <button class="event-btn meeting-btn" id="addMeetingBtn">📅 Meeting</button>
+            <button class="event-btn" id="addEventBtn">➕ Event</button>
+        </div>
+
+        <div class="legend-panel">
+            <h3>Legend</h3>
+            <div class="legend-item">
+                <div class="legend-color legend-employee"></div>
+                <span class="legend-label">Employee</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color legend-meeting"></div>
+                <span class="legend-label">Meeting</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color legend-deal"></div>
+                <span class="legend-label">Deal</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color legend-task"></div>
+                <span class="legend-label">Task</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color legend-lead"></div>
+                <span class="legend-label">Lead</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color legend-contact"></div>
+                <span class="legend-label">Contact</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color legend-sales"></div>
+                <span class="legend-label">Sales</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color legend-report"></div>
+                <span class="legend-label">Report</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color legend-event"></div>
+                <span class="legend-label">Event</span>
+            </div>
+        </div>
+
+        <div class="details-panel">
+            <h3>Details</h3>
+            <div id="detailsContent" class="details-content details-placeholder">
+                Click on an event in the calendar to view metadata here.
+            </div>
+        </div>
+    </div>
+
+    <div class="calendar-container">
+        <div class="calendar-header">
+            <button class="nav-btn" id="prevBtn">&lt;</button>
+            <h2 id="monthTitle">Loading...</h2>
+            <button class="nav-btn" id="nextBtn">&gt;</button>
+        </div>
+        <table class="calendar">
+            <thead>
+            <tr>
+                <th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th>
+                <th>Thu</th><th>Fri</th><th>Sat</th>
+            </tr>
+            </thead>
+            <tbody id="calendarBody">
+                <tr><td colspan="7" class="loading">Loading calendar...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="eventModalBackdrop">
+    <div class="modal">
+        <h3>Add Event</h3>
+        <div class="modal-row">
+            <label for="eventType">Type</label>
+            <select id="eventType">
+                <option value="meeting">Meeting</option>
+                <option value="custom">Event</option>
+            </select>
+        </div>
+        <div class="modal-row">
+            <label for="eventSubject">Subject</label>
+            <input type="text" id="eventSubject">
+        </div>
+        <div class="modal-row">
+            <label for="eventDate">Date (YYYY-MM-DD)</label>
+            <input type="date" id="eventDate">
+        </div>
+        <div class="modal-row">
+            <label for="eventStart">Start time</label>
+            <input type="time" id="eventStart">
+        </div>
+        <div class="modal-row">
+            <label for="eventEnd">End time</label>
+            <input type="time" id="eventEnd">
+        </div>
+        <div class="modal-row">
+            <label for="eventOwner">Owner</label>
+            <input type="text" id="eventOwner">
+        </div>
+        <div class="modal-actions">
+            <button class="btn-small btn-secondary" id="eventCancel">Cancel</button>
+            <button class="btn-small btn-primary" id="eventSave">Save</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let current = new Date();
+
+function attachEventClickHandlers() {
+    const calendarBody = document.getElementById('calendarBody');
+    const details = document.getElementById('detailsContent');
+    
+    calendarBody.removeEventListener('click', handleEventClick);
+    calendarBody.addEventListener('click', handleEventClick);
+    
+    function handleEventClick(e) {
+        if (e.target.classList.contains('event-label')) {
+            const meta = e.target.getAttribute('data-meta');
+            if (meta) {
+                details.classList.remove('details-placeholder');
+                details.innerHTML = meta;
+            }
+        }
+    }
+}
+
+function loadCalendar() {
+    const year  = current.getFullYear();
+    const month = current.getMonth() + 1;
+
+    document.getElementById('monthTitle').textContent =
+        new Date(year, month - 1, 1).toLocaleString('en-US', {
+            month: 'long',
+            year: 'numeric'
+        });
+
+    const body = document.getElementById('calendarBody');
+    body.innerHTML = '<tr><td colspan="7" class="loading">Loading...</td></tr>';
+
+    fetch(`Manager_Calendar.php?year=${year}&month=${month}`)
+        .then(r => r.text())
+        .then(html => {
+            body.innerHTML = html;
+            attachEventClickHandlers();
+        })
+        .catch(error => {
+            console.error('Calendar load error:', error);
+            body.innerHTML = `
+                <tr>
+                    <td colspan="7" style="color:#e74c3c;padding:40px;text-align:center;">
+                        <div>Failed to load calendar data</div>
+                        <button class="event-btn" onclick="loadCalendar()" style="margin-top:10px;">
+                            Retry
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+}
+
+document.getElementById('prevBtn').onclick = () => {
+    current.setMonth(current.getMonth() - 1);
+    loadCalendar();
+};
+document.getElementById('nextBtn').onclick = () => {
+    current.setMonth(current.getMonth() + 1);
+    loadCalendar();
+};
+
+const modalBackdrop = document.getElementById('eventModalBackdrop');
+const btnAddEvent   = document.getElementById('addEventBtn');
+const btnAddMeeting = document.getElementById('addMeetingBtn');
+const btnCancel     = document.getElementById('eventCancel');
+const btnSave       = document.getElementById('eventSave');
+
+// Meeting button
+btnAddMeeting.onclick = () => {
+    document.getElementById('eventType').value = 'meeting';
+    const year  = current.getFullYear();
+    const month = (current.getMonth() + 1).toString().padStart(2, '0');
+    const day   = new Date().getDate().toString().padStart(2, '0');
+    document.getElementById('eventDate').value = `${year}-${month}-${day}`;
+    modalBackdrop.style.display = 'flex';
+};
+
+// Event button
+btnAddEvent.onclick = () => {
+    document.getElementById('eventType').value = 'custom';
+    const year  = current.getFullYear();
+    const month = (current.getMonth() + 1).toString().padStart(2, '0');
+    const day   = new Date().getDate().toString().padStart(2, '0');
+    document.getElementById('eventDate').value = `${year}-${month}-${day}`;
+    modalBackdrop.style.display = 'flex';
+};
+
+btnCancel.onclick = () => {
+    modalBackdrop.style.display = 'none';
+    document.getElementById('eventSubject').value = '';
+    document.getElementById('eventStart').value = '';
+    document.getElementById('eventEnd').value = '';
+    document.getElementById('eventOwner').value = '';
+};
+
+btnSave.onclick = () => {
+    const type = document.getElementById('eventType').value;
+    const subject = document.getElementById('eventSubject').value.trim();
+    const date    = document.getElementById('eventDate').value;
+    const start   = document.getElementById('eventStart').value;
+    const end     = document.getElementById('eventEnd').value;
+    const owner   = document.getElementById('eventOwner').value.trim();
+
+    if (!subject || !date) {
+        alert('Please enter at least subject and date.');
+        return;
+    }
+
+    fetch('Manager_Calendar.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `type=${type}&subject=${encodeURIComponent(subject)}&date=${date}&start=${start}&end=${end}&owner=${encodeURIComponent(owner)}`
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            loadCalendar();
+            modalBackdrop.style.display = 'none';
+            btnCancel.onclick();
+        } else {
+            alert('Error saving event: ' + (data.error || 'Unknown error'));
+        }
+    })
+    .catch(() => alert('Network error. Please try again.'));
+};
+
+modalBackdrop.addEventListener('click', (e) => {
+    if (e.target === modalBackdrop) {
+        btnCancel.onclick();
+    }
+});
+
+loadCalendar();
+</script>
+</body>
+</html>

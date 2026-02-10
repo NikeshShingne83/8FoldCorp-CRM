@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contacts</title>
+
+    <!-- CSS File Link -->
+    <style>
+        body {
+    background: #eef3f7;
+    margin: 0;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+}
+
+.page-title {
+    margin: 0 0 20px 0;
+    font-size: 34px;
+    font-weight: 700;
+    color: #1e1e1e;
+}
+
+.contact-container {
+    background: #fff;
+    width: 95%;
+    max-width: 900px;
+    margin: auto;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+}
+
+h2 {
+    margin-bottom: 20px;
+}
+
+.row {
+    display: flex;
+    gap: 40px;
+    margin-bottom: 18px;
+    
+}
+
+.field {
+    flex: 1;
+}
+
+.field.full {
+    flex: 100%;
+}
+
+label {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    display: inline-block;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+textarea {
+    height: 80px;
+}
+
+.error {
+    color: red;
+    font-size: 12px;
+    display: none;
+    margin-top: 3px;
+}
+
+input.error-input,
+select.error-input {
+    border-color: red;
+}
+
+.save-btn {
+    margin-top: 20px;
+    width: 200px;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    background: #2563eb;
+    color: #fff;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.save-btn:hover {
+    background: #1e4ecf;
+}
+
+    </style>
+
+</head>
+<body>
+
+    <h1 class="page-title">Contacts</h1>
+
+    <div class="contact-container">
+
+        <h2>Add Contact</h2>
+
+        <form id="contactForm" action="Contacts.php" method="POST">
+
+    <div class="row">
+        <div class="field">
+            <label>Full Name *</label>
+            <input type="text" id="fullName" name="full_name">
+            <p class="error">Please enter full name</p>
+        </div>
+
+        <div class="field">
+            <label>Company Name *</label>
+            <input type="text" id="companyName" name="company_name">
+            <p class="error">Please enter company name</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="field">
+            <label>Email *</label>
+            <input type="email" id="email" name="email">
+            <p class="error">Please enter a valid email</p>
+        </div>
+
+        <div class="field">
+            <label>Phone Number *</label>
+            <input type="text" id="phone" name="phone_number">
+            <p class="error">Enter valid 10-digit phone number</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="field">
+            <label>Job Title</label>
+            <input type="text" id="jobTitle" name="job_title">
+        </div>
+
+        <div class="field">
+            <label>Department</label>
+            <input type="text" id="department" name="department">
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="field">
+            <label>Contact Source *</label>
+            <select id="source" name="contact_source">
+                <option value="">Select source</option>
+                <option>Website</option>
+                <option>Referral</option>
+                <option>Social Media</option>
+                <option>Cold Call</option>
+                <option>Other</option>
+            </select>
+            <p class="error">Please select contact source</p>
+        </div>
+
+        <div class="field">
+            <label>Contact Owner *</label>
+            <input type="text" id="owner" name="contact_owner">
+            <p class="error">Please enter contact owner</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="field">
+            <label>Alternate Phone</label>
+            <input type="text" id="altPhone" name="alternate_phone">
+        </div>
+
+        <div class="field">
+            <label>City / State *</label>
+            <input type="text" id="cityState" name="city_state">
+            <p class="error">Please enter city/state</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="field full">
+            <label>Last Contacted</label>
+            <input type="date" id="lastContacted" name="last_contacted">
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="field full">
+            <label>Notes</label>
+            <textarea id="notes" name="notes"></textarea>
+        </div>
+    </div>
+
+    <button type="submit" name="save_contact" class="save-btn">Save Contact</button>
+</form>
+
+
+    </div>
+
+    <!-- JavaScript File Link -->
+    <script>
+document.getElementById("contactForm").addEventListener("submit", function(e){
+...
+});
+</script>
+
+
+
+</body>
+</html>

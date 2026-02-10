@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM — Sales</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f7f9; margin: 0; padding: 20px; }
+        .container { max-width: 1200px; margin: auto; }
+        .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 25px; }
+        .title-group h1 { font-size: 24px; color: #333; margin: 0; }
+        .title-group p { font-size: 14px; color: #777; margin: 5px 0 0; }
+        .nav-links a { text-decoration: none; color: #007bff; margin-left: 15px; font-size: 14px; }
+        .content-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+        .panel { background-color: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); }
+        .panel h2 { font-size: 18px; color: #333; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 20px; }
+        .sale-form .row-fields { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 15px; }
+        .sale-form input[type="text"], .sale-form input[type="number"], .sale-form input[type="date"] {
+            width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-size: 14px;
+        }
+        .sale-form .input-group { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 10px; align-items: center; }
+        .sale-form button.save-btn { background-color: #007bff; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-size: 14px; height: 40px; }
+        .sale-form label { display: block; font-size: 12px; color: #555; margin-bottom: 5px; }
+        .stats-content { text-align: center; }
+        .stats-content p { font-size: 14px; color: #777; margin: 5px 0; }
+        .stat-box { display: flex; justify-content: space-around; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 15px; }
+        .stat-item { font-size: 16px; color: #333; line-height: 1.5; }
+        .stat-item span { display: block; font-weight: bold; font-size: 24px; }
+        .tip { background-color: #fff3cd; color: #856404; padding: 10px; border-radius: 4px; font-size: 13px; border: 1px solid #ffeeba; text-align: left; }
+        .recent-sales-table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; }
+        .recent-sales-table th, .recent-sales-table td { padding: 10px; text-align: left; border-bottom: 1px solid #eee; }
+        .recent-sales-table th { color: #555; font-weight: normal; }
+        .error-message { color: red; font-size: 0.85em; display: none; margin-top: -10px; margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="title-group">
+                <h1>CRM — Sales</h1>
+                <p>Modern sales panel</p>
+            </div>
+            <div class="nav-links">
+                <a href="sales.html">Sales</a> | 
+                <a href="invoices.html">Invoices</a> | 
+                <a href="payments.html">Payments</a>
+            </div>
+        </div>
+
+        <div class="content-grid">
+            <div class="sales-panel">
+                <div class="panel">
+                    <h2>New Sale</h2>
+                    <form id="saleForm" class="sale-form" action="/CRM/assets/sales.php" method="POST">
+                        <div class="row-fields">
+                            <div class="field">
+                                <label for="customerName">Customer name *</label>
+                                <input type="text" id="customerName" name="customerName" placeholder="Customer name">
+                                <p class="error-message" id="customerNameError">Customer name is required.</p>
+                            </div>
+                            <div class="field">
+                                <label for="productService">Product / Service *</label>
+                                <input type="text" id="productService" name="productService" placeholder="Product / Service">
+                                <p class="error-message" id="productServiceError">Product/Service is required.</p>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <div class="field">
+                                <label for="qty">Qty *</label>
+                                <input type="number" id="qty" name="qty" placeholder="1" value="1" min="1">
+                                <p class="error-message" id="qtyError">Quantity is required and must be at least 1.</p>
+                            </div>
+                            <div class="field">
+                                <label for="unitPrice">Unit Price (₹) *</label>
+                                <input type="number" id="unitPrice" name="unitPrice" placeholder="0.00" step="0.01" value="0.00">
+                                <p class="error-message" id="unitPriceError">Unit Price is required.</p>
+                            </div>
+                            <div class="field date-input">
+                                <label for="saleDate">Date *</label>
+                                <input type="date" id="saleDate" name="saleDate">
+                                <p class="error-message" id="saleDateError">Date is required.</p>
+                            </div>
+                            <button type="submit" class="save-btn" name="saveSale">Save Sale</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="panel" style="margin-top: 20px;">
+                    <h2>Recent Sales</h2>
+                    <p style="font-size: 13px; color: #777; margin-bottom: 15px;">Saved locally to sales.csv (or database)</p>
+                    <table class="recent-sales-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Customer</th>
+                                <th>Product</th>
+                                <th>Qty</th>
+                                <th>Unit</th>
+                                <th>Total</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="7" style="text-align: center; color: #aaa;">No recent sales data.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="stats-panel">
+                <div class="panel">
+                    <h2>Quick Stats</h2>
+                    <div class="stats-content">
+                        <div class="stat-box">
+                            <div class="stat-item">Total Sales <span>₹0</span></div>
+                            <div class="stat-item">Records <span>0</span></div>
+                        </div>
+                        <p class="tip">Tip: Ensure your sales data storage (CSV/Database) is correctly configured.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const saleForm = document.getElementById('saleForm');
+            saleForm.addEventListener('submit', function(event) {
+                let isValid = true;
+                const requiredFields = [
+                    { id: 'customerName', errorId: 'customerNameError', type: 'text' },
+                    { id: 'productService', errorId: 'productServiceError', type: 'text' },
+                    { id: 'qty', errorId: 'qtyError', type: 'number' },
+                    { id: 'unitPrice', errorId: 'unitPriceError', type: 'number' },
+                    { id: 'saleDate', errorId: 'saleDateError', type: 'date' }
+                ];
+
+                requiredFields.forEach(field => {
+                    const input = document.getElementById(field.id);
+                    const error = document.getElementById(field.errorId);
+                    error.style.display = 'none'; // Reset error
+                    input.style.borderColor = '#ddd'; // Reset border
+
+                    if (input.value.trim() === '' || (field.type === 'number' && parseFloat(input.value) <= 0)) {
+                        error.style.display = 'block';
+                        input.style.borderColor = 'red';
+                        isValid = false;
+                    }
+                });
+
+                if (!isValid) {
+                    event.preventDefault(); // Stop form submission if validation fails
+                    alert('Please correct the errors in the form.');
+                }
+                // If isValid is true, the form will submit to save_sale.php
+            });
+
+            // Set default date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('saleDate').value = today;
+        });
+    </script>
+</body>
+</html>

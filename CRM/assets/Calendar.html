@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>CRM Calendar</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f4f7fb; margin: 0; padding: 20px; }
+        .main-container { display: flex; gap: 24px; max-width: 1150px; margin: 0 auto; }
+        .side-panel { flex-shrink: 0; width: 260px; display: flex; flex-direction: column; gap: 14px; }
+        .top-actions { background: #fff; border-radius: 8px; padding: 12px 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); display: flex; flex-direction: column; gap: 6px; align-items: center; }
+        .event-btn, .meeting-btn { width: 100%; border: none; border-radius: 4px; padding: 8px 14px; font-size: 13px; cursor: pointer; transition: background 0.25s; color: #fff; }
+        .event-btn { background: #3498db; } .event-btn:hover { background: #2980b9; }
+        .meeting-btn { background: #b392ac; } .meeting-btn:hover { background: #9f7ca3; }
+        .legend-panel, .details-panel { background: #fff; border-radius: 8px; padding: 16px 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); position: relative; }
+        .legend-panel h3, .details-panel h3 { margin: 0 0 10px 0; font-size: 15px; color: #333; font-weight: 600; }
+        .legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .legend-color { width: 14px; height: 14px; border-radius: 4px; }
+        .legend-employee { background: #27ae60; } .legend-deal { background: #f39c12; } .legend-task { background: #e74c3c; }
+        .legend-event { background: #5dade2; } .legend-meeting { background: #b392ac; }
+        .legend-label { font-size: 13px; color: #555; }
+        .details-content { font-size: 12px; color: #444; line-height: 1.4; white-space: normal; }
+        .details-placeholder { font-size: 12px; color: #888; font-style: italic; }
+        .delete-btn { display: none; position: absolute; top: 8px; right: 8px; background: #e74c3c; color: #fff; border: none; border-radius: 4px; width: 24px; height: 24px; font-size: 14px; font-weight: bold; cursor: pointer; line-height: 1; box-shadow: 0 2px 6px rgba(231,76,60,0.4); transition: all 0.2s ease; }
+        .delete-btn:hover { background: #c0392b; transform: scale(1.05); } .delete-btn.show { display: block; }
+        .calendar-container { flex: 1; background: #fff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); padding: 20px; }
+        .calendar-header { display: flex; justify-content: center; align-items: center; margin-bottom: 20px; }
+        .calendar-header h2 { margin: 0 20px; font-weight: 500; font-size: 24px; color: #333; }
+        .nav-btn { background: #3498db; color: #fff; border: none; padding: 8px 12px; border-radius: 4px; font-size: 16px; cursor: pointer; transition: all 0.3s ease; }
+        .nav-btn:hover { background: #2980b9; }
+        .calendar { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        .calendar th { background: #f8f9fa; padding: 12px 4px; font-weight: 600; border-bottom: 2px solid #dee2e6; color: #495057; font-size: 14px; text-align: center; }
+        .calendar td { height: 120px; vertical-align: top; border: 1px solid #e9ecef; padding: 6px; position: relative; background: #fff; overflow: visible; z-index: 1; }
+        .calendar td.other-month { background: #f8f9fa; color: #adb5bd; }
+        .day-number { font-size: 14px; font-weight: 600; color: #495057; margin-bottom: 6px; }
+        .event-label { display: inline-block; position: relative; font-size: 11px; padding: 4px 6px; margin: 2px 0; border-radius: 4px; color: #fff; cursor: pointer; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 10; margin-right: 4px; }
+        .event-label span { display: inline; }
+        .event-label.employee { background: #27ae60; } .event-label.deal { background: #f39c12; } .event-label.task { background: #e74c3c; }
+        .event-label.custom { background: #5dade2; } .event-label.meeting { background: #b392ac; }
+        .event-tooltip { display: none; position: absolute; top: 110%; left: 0; right: 0; margin: 0 auto; background: #1a1a1a; color: #fff; border-radius: 6px; padding: 8px; font-size: 12px; line-height: 1.4; white-space: normal; box-shadow: 0 4px 12px rgba(0,0,0,0.5); z-index: 10000; max-width: 260px; pointer-events: none; }
+        .event-tooltip::before { content: ''; position: absolute; top: -5px; left: 20px; border: 5px solid transparent; border-bottom-color: #1a1a1a; }
+        .event-label:hover .event-tooltip { display: block; }
+        .loading { text-align: center; color: #7f8c8d; font-style: italic; padding: 40px; }
+        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 20000; align-items: center; justify-content: center; }
+        .modal { background: #fff; border-radius: 8px; padding: 16px 18px; width: 320px; box-shadow: 0 4px 18px rgba(0,0,0,0.3); }
+        .modal h3 { margin: 0 0 10px 0; font-size: 16px; color: #333; }
+        .modal-row { margin-bottom: 8px; } .modal-row label { font-size: 12px; display: block; margin-bottom: 2px; color: #333; }
+        .modal-row input { width: 100%; padding: 5px 6px; border-radius: 4px; border: 1px solid #ccc; font-size: 12px; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+        .btn-small { padding: 6px 10px; border-radius: 4px; border: none; font-size: 12px; cursor: pointer; }
+        .btn-primary { background: #3498db; color: #fff; } .btn-secondary { background: #bdc3c7; color: #2c3e50; }
+        @media (max-width: 768px) { .main-container { flex-direction: column; } .side-panel { width: 100%; } }
+    </style>
+</head>
+<body>
+<div class="main-container">
+    <div class="side-panel">
+        <div class="top-actions">
+            <button class="event-btn" id="addEventBtn">Event</button>
+            <button class="meeting-btn" id="addMeetingBtn">Meeting</button>
+        </div>
+        <div class="legend-panel">
+            <h3>Legend</h3>
+            <div class="legend-item"><div class="legend-color legend-employee"></div><span class="legend-label">Employee</span></div>
+            <div class="legend-item"><div class="legend-color legend-deal"></div><span class="legend-label">Deal</span></div>
+            <div class="legend-item"><div class="legend-color legend-task"></div><span class="legend-label">Task</span></div>
+            <div class="legend-item"><div class="legend-color legend-event"></div><span class="legend-label">Event</span></div>
+            <div class="legend-item"><div class="legend-color legend-meeting"></div><span class="legend-label">Meeting</span></div>
+        </div>
+        <div class="details-panel">
+            <h3>Details</h3>
+            <button class="delete-btn" id="deleteEventBtn">×</button>
+            <div id="detailsContent" class="details-content details-placeholder">Click on an event in the calendar to view metadata here.</div>
+        </div>
+    </div>
+    <div class="calendar-container">
+        <div class="calendar-header">
+            <button class="nav-btn" id="prevBtn">&lt;</button>
+            <h2 id="monthTitle">Loading...</h2>
+            <button class="nav-btn" id="nextBtn">&gt;</button>
+        </div>
+        <table class="calendar">
+            <thead><tr><th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th></tr></thead>
+            <tbody id="calendarBody"><tr><td colspan="7" class="loading">Loading calendar...</td></tr></tbody>
+        </table>
+    </div>
+</div>
+<div class="modal-backdrop" id="eventModalBackdrop">
+    <div class="modal">
+        <h3 id="modalTitle">Add Event</h3>
+        <div class="modal-row"><label for="eventSubject">Subject</label><input type="text" id="eventSubject"></div>
+        <div class="modal-row"><label for="eventDate">Date</label><input type="date" id="eventDate"></div>
+        <div class="modal-row"><label for="eventStart">Start time</label><input type="time" id="eventStart"></div>
+        <div class="modal-row"><label for="eventEnd">End time</label><input type="time" id="eventEnd"></div>
+        <div class="modal-row"><label for="eventOwner">Owner</label><input type="text" id="eventOwner"></div>
+        <div class="modal-actions">
+            <button class="btn-small btn-secondary" id="eventCancel">Cancel</button>
+            <button class="btn-small btn-primary" id="eventSave">Save</button>
+        </div>
+    </div>
+</div>
+<script>
+let current = new Date(), currentEventId = null, currentEventType = null, currentModalType = 'event';
+
+function attachEventClickHandlers() {
+    document.querySelectorAll('.event-label').forEach(label => {
+        label.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const meta = label.getAttribute('data-meta'), eventType = label.classList[1], eventId = label.getAttribute('data-id');
+            document.getElementById('detailsContent').classList.remove('details-placeholder');
+            document.getElementById('detailsContent').innerHTML = meta;
+            const deleteBtn = document.getElementById('deleteEventBtn');
+            if (eventType === 'custom' || eventType === 'meeting') {
+                currentEventId = eventId; currentEventType = eventType; deleteBtn.classList.add('show');
+            } else { currentEventId = null; currentEventType = null; deleteBtn.classList.remove('show'); }
+        });
+    });
+    document.addEventListener('click', () => { document.getElementById('deleteEventBtn').classList.remove('show'); currentEventId = null; currentEventType = null; });
+    document.getElementById('deleteEventBtn').addEventListener('click', (e) => e.stopPropagation());
+}
+
+function loadCalendar() {
+    const year = current.getFullYear(), month = current.getMonth() + 1;
+    document.getElementById('monthTitle').textContent = new Date(year, month - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' });
+    const body = document.getElementById('calendarBody');
+    body.innerHTML = '<tr><td colspan="7" class="loading">Loading...</td></tr>';
+    fetch(`Calendar.php?year=${year}&month=${month}`).then(r => r.text()).then(html => { body.innerHTML = html; attachEventClickHandlers(); })
+        .catch(() => body.innerHTML = '<tr><td colspan="7" style="color:#e74c3c;padding:40px;text-align:center;">Error loading calendar data</td></tr>');
+}
+
+function openModal(type) {
+    currentModalType = type;
+    document.getElementById('modalTitle').textContent = type === 'meeting' ? 'Add Meeting' : 'Add Event';
+    const year = current.getFullYear(), month = (current.getMonth() + 1).toString().padStart(2, '0'), day = new Date().getDate().toString().padStart(2, '0');
+    document.getElementById('eventDate').value = `${year}-${month}-${day}`;
+    document.getElementById('eventModalBackdrop').style.display = 'flex';
+}
+
+document.getElementById('addEventBtn').onclick = () => openModal('event');
+document.getElementById('addMeetingBtn').onclick = () => openModal('meeting');
+document.getElementById('prevBtn').onclick = () => { current.setMonth(current.getMonth() - 1); loadCalendar(); };
+document.getElementById('nextBtn').onclick = () => { current.setMonth(current.getMonth() + 1); loadCalendar(); };
+
+document.getElementById('deleteEventBtn').onclick = function() {
+    if (!currentEventId) return;
+    if (!confirm('Are you sure you want to delete this event?')) return;
+    const clickedLabel = document.querySelector(`.event-label[data-id="${currentEventId}"]`);
+    const tableName = clickedLabel ? clickedLabel.getAttribute('data-table') : 'calendar-event-table';
+    fetch('Calendar.php', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: `action=delete&event_id=${currentEventId}&table=${tableName}` })
+        .then(r => r.json()).then(data => {
+            if (data.success) {
+                loadCalendar();
+                document.getElementById('detailsContent').innerHTML = 'Event deleted successfully.';
+                document.getElementById('deleteEventBtn').classList.remove('show');
+                currentEventId = null; currentEventType = null;
+            } else alert('Error deleting event: ' + (data.error || 'Unknown error'));
+        }).catch(() => alert('Network error. Please try again.'));
+};
+
+const modalBackdrop = document.getElementById('eventModalBackdrop'), btnCancel = document.getElementById('eventCancel'), btnSave = document.getElementById('eventSave');
+btnCancel.onclick = () => { modalBackdrop.style.display = 'none'; document.getElementById('eventSubject').value = ''; document.getElementById('eventStart').value = ''; document.getElementById('eventEnd').value = ''; document.getElementById('eventOwner').value = ''; };
+btnSave.onclick = () => {
+    const subject = document.getElementById('eventSubject').value.trim(), date = document.getElementById('eventDate').value,
+          start = document.getElementById('eventStart').value, end = document.getElementById('eventEnd').value, owner = document.getElementById('eventOwner').value.trim();
+    if (!subject || !date) return alert('Please enter at least subject and date.');
+    fetch('Calendar.php', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `subject=${encodeURIComponent(subject)}&date=${date}&start=${start}&end=${end}&owner=${encodeURIComponent(owner)}&type=${currentModalType}` })
+        .then(r => r.json()).then(data => {
+            if (data.success) {
+                loadCalendar(); modalBackdrop.style.display = 'none';
+                document.getElementById('eventSubject').value = ''; document.getElementById('eventStart').value = '';
+                document.getElementById('eventEnd').value = ''; document.getElementById('eventOwner').value = '';
+            } else alert('Error saving event: ' + (data.error || 'Unknown error'));
+        }).catch(() => alert('Network error. Please try again.'));
+};
+
+loadCalendar();
+</script>
+</body>
+</html>

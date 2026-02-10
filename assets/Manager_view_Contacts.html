@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>View Contacts</title>
+
+<style>
+body{font-family:Arial;background:#fff;}
+.container{
+    max-width:1200px;
+    margin:30px auto;
+    background:#fff;
+    box-shadow:0 0 15px rgba(0,0,0,.1);
+    border-radius:10px;
+}
+.header{
+    padding:25px;
+    background:linear-gradient(135deg,#2563eb,#3b82f6);
+    color:#fff;
+    text-align:center;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+th{
+    background:#333;
+    color:#fff;
+    padding:12px;
+}
+td{
+    padding:12px;
+    border-bottom:1px solid #eee;
+}
+tr:nth-child(even){background:#f9f9f9;}
+.loading{text-align:center;padding:40px;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2>👤 Manager Contacts</h2>
+        <p id="count">Loading...</p>
+    </div>
+
+    <div id="loading" class="loading">Loading contacts...</div>
+    <div id="tableBox"></div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", fetchContacts);
+
+function fetchContacts(){
+    fetch("Manager_view_Contacts.php")
+    .then(res => res.json())
+    .then(data => renderTable(data))
+    .catch(() => {
+        document.getElementById("loading").innerHTML = "❌ Error loading contacts";
+    });
+}
+
+function renderTable(data){
+    document.getElementById("loading").style.display="none";
+    document.getElementById("count").innerText = "Total Contacts: " + data.length;
+
+    if(data.length === 0){
+        document.getElementById("tableBox").innerHTML =
+            "<p style='text-align:center;padding:30px'>No contacts found</p>";
+        return;
+    }
+
+    let html = `
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Full Name</th>
+            <th>Company</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Source</th>
+            <th>Owner</th>
+            <th>City / State</th>
+        </tr>
+    `;
+
+    data.forEach(c=>{
+        html += `
+        <tr>
+            <td>${c.id}</td>
+            <td>${c.full_name}</td>
+            <td>${c.company_name}</td>
+            <td>${c.email}</td>
+            <td>${c.phone_number}</td>
+            <td>${c.contact_source}</td>
+            <td>${c.contact_owner}</td>
+            <td>${c.city_state}</td>
+        </tr>`;
+    });
+
+    html += "</table>";
+    document.getElementById("tableBox").innerHTML = html;
+}
+</script>
+
+</body>
+</html>

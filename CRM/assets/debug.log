@@ -1,0 +1,57 @@
+=== NEW REQUEST: 2025-12-04 10:04:27 ===
+DB Connected OK
+=== NEW REQUEST: 2025-12-04 10:04:29 ===
+DB Connected OK
+=== NEW REQUEST: 2025-12-04 10:04:37 ===
+DB Connected OK
+POST DATA RECEIVED: {"id":"2","subject":"cddddddd","due_date":"2025-12-05","task_owner":"Nikesh","contact":"54985761945","account":"dpsguao","status":"Not Started","priority":"High"}
+Processing UPDATE for task ID: 2
+EDIT DATA: subject='cddddddd', due='2025-12-05', owner='Nikesh', status='Not Started', priority='High'
+Task exists check: 1
+=== NEW REQUEST: 2025-12-04 10:04:40 ===
+DB Connected OK
+POST DATA RECEIVED: {"id":"2","subject":"cddddddd","due_date":"2025-12-05","task_owner":"Nikesh","contact":"54985761945","account":"dpsguao","status":"Not Started","priority":"High"}
+Processing UPDATE for task ID: 2
+EDIT DATA: subject='cddddddd', due='2025-12-05', owner='Nikesh', status='Not Started', priority='High'
+Task exists check: 1
+=== NEW REQUEST: 2025-12-04 10:04:40 ===
+DB Connected OK
+POST DATA RECEIVED: {"id":"2","subject":"cddddddd","due_date":"2025-12-05","task_owner":"Nikesh","contact":"54985761945","account":"dpsguao","status":"Not Started","priority":"High"}
+Processing UPDATE for task ID: 2
+EDIT DATA: subject='cddddddd', due='2025-12-05', owner='Nikesh', status='Not Started', priority='High'
+Task exists check: 1
+=== NEW REQUEST: 2025-12-04 10:04:41 ===
+DB Connected OK
+POST DATA RECEIVED: {"id":"2","subject":"cddddddd","due_date":"2025-12-05","task_owner":"Nikesh","contact":"54985761945","account":"dpsguao","status":"Not Started","priority":"High"}
+Processing UPDATE for task ID: 2
+EDIT DATA: subject='cddddddd', due='2025-12-05', owner='Nikesh', status='Not Started', priority='High'
+Task exists check: 1
+=== NEW REQUEST: 2025-12-04 10:04:46 ===
+DB Connected OK
+=== NEW REQUEST: 2025-12-04 10:04:52 ===
+DB Connected OK
+=== NEW REQUEST: 2025-12-04 10:05:01 ===
+DB Connected OK
+=== NEW REQUEST: 2025-12-04 10:05:07 ===
+DB Connected OK
+POST DATA RECEIVED: {"id":"2","subject":"cddddddd","due_date":"2025-12-05","task_owner":"Nikesh","contact":"54985761945","account":"dpsguao","status":"Not Started","priority":"High"}
+Processing UPDATE for task ID: 2
+EDIT DATA: subject='cddddddd', due='2025-12-05', owner='Nikesh', status='Not Started', priority='High'
+Task exists check: 1
+=== Request at 2025-12-04 10:08:36 ===
+DB connected successfully
+=== Request at 2025-12-04 10:08:40 ===
+DB connected successfully
+=== Request at 2025-12-04 10:08:46 ===
+DB connected successfully
+POST Data: {"id":"2","subject":"cddddddd","due_date":"2025-12-05","task_owner":"Nikesh","contact":"54985761945","account":"dpsguao","status":"Not Started","priority":"High"}
+=== Request at 2025-12-04 10:08:50 ===
+DB connected successfully
+POST Data: {"id":"2","subject":"cddddddd","due_date":"2025-12-05","task_owner":"Nikesh","contact":"54985761945","account":"dpsguao","status":"Not Started","priority":"High"}
+=== Request at 2025-12-04 10:08:57 ===
+DB connected successfully
+POST Data: {"id":"2","subject":"cddddddd","due_date":"2025-12-05","task_owner":"Nikesh","contact":"54985761945","account":"dpsguao","status":"Not Started","priority":"High"}
+2025-12-24 06:22:36 Request: GET
+DB Connected OK
+Year: 2025, Month: 12
+Found 3 events

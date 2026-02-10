@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Lead - CRM</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: linear-gradient(135deg, #EEF2F3, #DFE9F3); margin: 0; padding: 20px; }
+        .container { width: 900px; margin: 0 auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #222; margin-bottom: 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { font-weight: bold; color: #333; display: block; margin-bottom: 5px; }
+        .required { color: red; }
+        input, select, textarea { width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; box-sizing: border-box; }
+        textarea { height: 80px; }
+        .error { color: red; font-size: 12px; margin-top: 5px; display: none; }
+        .btn-box { display: flex; justify-content: space-between; margin-top: 20px; }
+        .add-btn { background: #4A90E2; border: none; padding: 10px 20px; border-radius: 6px; color: white; cursor: pointer; }
+        .add-btn:hover { background: #3C7BCC; }
+        .reset-btn { background: #999; border: none; padding: 10px 20px; border-radius: 6px; color: white; cursor: pointer; }
+        .reset-btn:hover { background: #777; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Add New Lead</h2>
+        <form action="Create_Lead.php" method="POST" id="leadForm">
+            <div class="form-group">
+                <label>Lead Name <span class="required">*</span></label>
+                <input type="text" name="leadName" id="leadName" required>
+                <div class="error" id="leadNameError"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Company Name <span class="required">*</span></label>
+                <input type="text" name="companyName" id="companyName" required>
+                <div class="error" id="companyNameError"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Email <span class="required">*</span></label>
+                <input type="email" name="email" id="email" required>
+                <div class="error" id="emailError"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Phone Number <span class="required">*</span></label>
+                <input type="text" name="phone" id="phone" required>
+                <div class="error" id="phoneError"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Lead Source <span class="required">*</span></label>
+                <select name="leadSource" id="leadSource" required>
+                    <option value="">Select Source</option>
+                    <option>Website</option>
+                    <option>Facebook</option>
+                    <option>Instagram</option>
+                    <option>Referral</option>
+                    <option>Cold Call</option>
+                    <option>Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Lead Status <span class="required">*</span></label>
+                <select name="leadStatus" id="leadStatus" required>
+                    <option value="">Select Status</option>
+                    <option>New</option>
+                    <option>In Progress</option>
+                    <option>Qualified</option>
+                    <option>Converted</option>
+                    <option>Lost</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Lead Owner <span class="required">*</span></label>
+                <input type="text" name="leadOwner" id="leadOwner" required>
+                <div class="error" id="leadOwnerError"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Amount (₹) <span class="required">*</span></label>
+                <input type="number" name="amount" id="amount" min="0" step="0.01" required>
+                <div class="error" id="amountError"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Notes</label>
+                <textarea name="notes" id="notes" placeholder="Enter notes..."></textarea>
+            </div>
+
+            <div class="btn-box">
+                <button type="submit" class="add-btn">Submit Lead</button>
+                <button type="reset" class="reset-btn" onclick="clearErrors()">Clear Form</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+    function clearErrors() {
+        document.querySelectorAll('.error').forEach(function(error) {
+            error.style.display = 'none';
+            error.textContent = '';
+        });
+    }
+
+    document.getElementById('leadForm').onsubmit = function(e) {
+        // Clear previous errors
+        clearErrors();
+        
+        let valid = true;
+        
+        // Phone validation
+        const phone = document.getElementById('phone').value;
+        if (phone.length !== 10) {
+            document.getElementById('phoneError').textContent = 'Phone must be 10 digits';
+            document.getElementById('phoneError').style.display = 'block';
+            valid = false;
+        }
+        
+        // Email validation
+        const email = document.getElementById('email').value;
+        if (!email.includes('@')) {
+            document.getElementById('emailError').textContent = 'Enter valid email';
+            document.getElementById('emailError').style.display = 'block';
+            valid = false;
+        }
+        
+        if (!valid) {
+            e.preventDefault();
+            return false;
+        }
+        return true; // ✅ FORM SUBMITS TO PHP
+    };
+    </script>
+</body>
+</html>

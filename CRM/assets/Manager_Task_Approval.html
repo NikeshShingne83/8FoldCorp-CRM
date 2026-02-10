@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Approve / Reject Task</title>
+
+<style>
+body{font-family:Arial;background:#fff;}
+.container{
+    width:500px;margin:40px auto;padding:25px;
+    border:1px solid #ddd;border-radius:6px;
+}
+h2{text-align:center;}
+label{font-weight:bold;display:block;margin-top:10px;}
+.req{color:red;}
+input,select,textarea{
+    width:100%;padding:10px;margin-top:5px;
+    border:1px solid #ccc;border-radius:4px;
+}
+.btns{text-align:center;margin-top:20px;}
+button{padding:10px 20px;border:none;border-radius:4px;cursor:pointer;}
+.submit{background:#007bff;color:#fff;}
+.clear{background:#6c757d;color:#fff;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>Approve / Reject Task</h2>
+
+<form action="Manager_Task_Approval.php" method="POST" id="taskForm">
+
+<label>Task ID / Task Name <span class="req">*</span></label>
+<input type="text" name="task_name" required>
+
+<label>Employee Name <span class="req">*</span></label>
+<input type="text" name="employee_name" required>
+
+<label>Department</label>
+<input type="text" name="department">
+
+<label>Task Description <span class="req">*</span></label>
+<textarea name="task_description" required></textarea>
+
+<label>Status <span class="req">*</span></label>
+<select name="status" required>
+<option value="">-- Select --</option>
+<option value="Approved">Approve</option>
+<option value="Rejected">Reject</option>
+</select>
+
+<label>Manager Remarks <span class="req">*</span></label>
+<textarea name="manager_remarks" required></textarea>
+
+<label>Action Date <span class="req">*</span></label>
+<input type="date" name="action_date" required>
+
+<div class="btns">
+<button type="submit" name="submitTask" class="submit">Submit</button>
+<button type="reset" class="clear">Clear</button>
+</div>
+
+</form>
+</div>
+
+</body>
+</html>

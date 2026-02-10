@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>View Deals - CRM</title>
+  <style>
+    /* Button CSS */
+    button.clasic-btn,
+    button.create-btn {
+      padding: 12px 28px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-size: 1.1em;
+      font-weight: 700;
+      transition: background 0.3s, box-shadow 0.2s;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    button.clasic-btn {
+      background: #e2e8f0;
+      color: #334155;
+    }
+    button.clasic-btn:hover {
+      background: #cbd5e1;
+      box-shadow: 0 4px 15px rgba(88, 117, 144, 0.25);
+    }
+    button.create-btn {
+      background: #2562eb;
+      color: white;
+      box-shadow: 0 6px 16px rgba(37, 98, 235, 0.4);
+    }
+    button.create-btn:hover {
+      background: #1d4ed8;
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.6);
+    }
+
+    /* Page CSS */
+    body {
+      background: #eef3f7;
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .page-wrapper {
+      height: 900px;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      width: 95%;
+      max-width: 1400px;
+      margin: auto;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+    }
+    .page-title {
+      margin: 0 0 20px 0;
+      font-size: 34px;
+      font-weight: 700;
+      color: #1e1e1e;
+      text-align: center;
+    }
+    .header {
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .subtitle {
+      opacity: 0.9;
+      font-size: 16px;
+      margin-bottom: 20px;
+      color: #64748b;
+    }
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 15px;
+      flex-wrap: wrap;
+      font-size: 0.9em;
+    }
+    .stat-card {
+      background: rgba(255, 255, 255, 0.8);
+      padding: 12px 24px;
+      border-radius: 8px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    .stat-number {
+      font-size: 1.6em;
+      font-weight: 700;
+      display: block;
+      color: #2563eb;
+    }
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .table-container {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+    .error-message {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      text-align: center;
+      display: none;
+      font-weight: 500;
+    }
+    .loading {
+      text-align: center;
+      padding: 50px;
+      font-size: 1.1em;
+      color: #64748b;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .deals-table-wrapper {
+      height: 100%;
+      overflow: auto;
+    }
+    .deals-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      table-layout: fixed;
+      font-size: 0.82em;
+    }
+    .deals-table thead {
+      background: #2563eb;
+      color: white;
+    }
+    .deals-table th {
+      padding: 12px 6px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.8em;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #2563eb;
+    }
+    .deals-table td {
+      padding: 10px 6px;
+      border-bottom: 1px solid #d0d7de;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .deal-id {
+      font-family: monospace;
+      background: #f1f5f9;
+      padding: 3px 6px;
+      border-radius: 4px;
+      font-size: 0.75em;
+      font-weight: 600;
+    }
+    .amount {
+      font-weight: 700;
+      color: #059669;
+      font-size: 0.85em;
+    }
+    .status-badge {
+      padding: 3px 6px;
+      border-radius: 10px;
+      font-size: 0.65em;
+      font-weight: 600;
+      text-transform: uppercase;
+      display: inline-block;
+    }
+    .status-new {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    .status-qualified {
+      background: #bbf7d0;
+      color: #166534;
+    }
+    .status-proposal {
+      background: #fed7aa;
+      color: #92400e;
+    }
+    .status-negotiation {
+      background: #f3e8ff;
+      color: #7c3aed;
+    }
+    .status-closedwon {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .status-closedlost {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .deals-table tbody tr {
+      transition: all 0.2s ease;
+      cursor: default;
+    }
+    .deals-table tbody tr:hover {
+      background: #f8f9fa;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #64748b;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .empty-state div {
+      font-size: 3em;
+      margin-bottom: 15px;
+      opacity: 0.5;
+    }
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      padding: 20px;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.8);
+    }
+    .page-btn {
+      padding: 8px 16px;
+      border: 1px solid #d0d7de;
+      background: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s;
+      font-size: 14px;
+    }
+    .page-btn:hover:not(:disabled) {
+      background: #2563eb;
+      color: white;
+      border-color: #2563eb;
+    }
+    .page-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .page-info {
+      font-size: 14px;
+      color: #64748b;
+      min-width: 120px;
+      text-align: center;
+    }
+    .bottom-controls {
+      position: fixed;
+      bottom: 30px;
+      left: 30px;
+      display: flex;
+      gap: 15px;
+      z-index: 100;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 768px) {
+      body {
+        padding: 10px;
+      }
+      .page-wrapper {
+        width: 98%;
+        padding: 20px;
+      }
+      .page-title {
+        font-size: 28px;
+      }
+      .deals-table {
+        font-size: 0.78em;
+      }
+      .deals-table th,
+      .deals-table td {
+        padding: 8px 4px;
+      }
+      .bottom-controls {
+        left: 15px;
+        bottom: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <div class="header">
+      <h1 class="page-title">All Deals</h1>
+      <p class="subtitle">Live View (Auto-refreshes every 30s) | Last updated: <span id="lastUpdated">--:--:--</span></p>
+      <div class="stats" id="statsContainer"></div>
+    </div>
+
+    <div class="main-content">
+      <div id="errorMsg" class="error-message"></div>
+      <div id="loadingMsg" class="loading">Loading deals...</div>
+
+      <div class="table-container">
+        <div class="deals-table-wrapper" id="dealsContainer"></div>
+      </div>
+
+      <div class="pagination" id="paginationContainer" style="display: none;">
+        <button class="page-btn" id="prevBtn" disabled>← Prev</button>
+        <div class="page-info" id="pageInfo">Page 1</div>
+        <button class="page-btn" id="nextBtn">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-controls">
+    <button id="refreshBtn" class="clasic-btn">Refresh</button>
+    <a href="Create-Single-Deal.html" style="text-decoration:none;">
+      <button class="create-btn">New Deal</button>
+    </a>
+  </div>
+
+  <script>
+    let currentPage = 1;
+    const dealsPerPage = 15;
+    let totalDeals = 0;
+
+    async function fetchDeals(page = 1) {
+      const refreshBtn = document.getElementById('refreshBtn');
+      const loadingMsg = document.getElementById('loadingMsg');
+      const errorMsg = document.getElementById('errorMsg');
+      const dealsContainer = document.getElementById('dealsContainer');
+      const statsContainer = document.getElementById('statsContainer');
+      const lastUpdated = document.getElementById('lastUpdated');
+      const paginationContainer = document.getElementById('paginationContainer');
+
+      refreshBtn.disabled = true;
+      refreshBtn.style.opacity = '0.6';
+      refreshBtn.textContent = '🔄 Loading...';
+      loadingMsg.style.display = 'block';
+      errorMsg.style.display = 'none';
+      dealsContainer.innerHTML = '';
+      paginationContainer.style.display = 'none';
+
+      try {
+        const response = await fetch(`View_Deals.php?page=${page}&limit=${dealsPerPage}`);
+        const data = await response.json();
+
+        if (data.success) {
+          totalDeals = data.total_deals;
+          currentPage = page;
+
+          statsContainer.innerHTML = `
+                        <div class="stat-card">
+                            <span class="stat-number">${data.total_deals}</span>
+                            Total Deals
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">₹${data.total_amount.toLocaleString()}</span>
+                            Total Value
+                        </div>
+                    `;
+
+          if (data.deals.length > 0) {
+            let tableHTML = `
+                            <table class="deals-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 10%">Deal ID</th>
+                                        <th style="width: 12%">Deal Name</th>
+                                        <th style="width: 8%">Amount</th>
+                                        <th style="width: 12%">Customer</th>
+                                        <th style="width: 10%">Contact</th>
+                                        <th style="width: 10%">Pipeline</th>
+                                        <th style="width: 9%">Stage</th>
+                                        <th style="width: 9%">Source</th>
+                                        <th style="width: 10%">Close Date</th>
+                                        <th style="width: 10%">Notes</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                        `;
+
+            data.deals.forEach((deal) => {
+              const stageClass = `status-${deal.stage.replace(/-/g, '')}`;
+              const stageLabel = deal.stage
+                .replace(/-/g, ' ')
+                .replace(/\b\w/g, (l) => l.toUpperCase());
+              tableHTML += `
+                                <tr>
+                                    <td data-label="Deal ID"><span class="deal-id">${deal.deal_id}</span></td>
+                                    <td data-label="Deal Name" title="${deal.deal_name}"><strong>${deal.deal_name}</strong></td>
+                                    <td data-label="Amount"><span class="amount">₹${deal.deal_amount.toLocaleString()}</span></td>
+                                    <td data-label="Customer" title="${deal.customer}">${deal.customer}</td>
+                                    <td data-label="Contact">${deal.contact || '—'}</td>
+                                    <td data-label="Pipeline">${deal.pipeline ? deal.pipeline.charAt(0).toUpperCase() + deal.pipeline.slice(1) : '—'}</td>
+                                    <td data-label="Stage"><span class="status-badge ${stageClass}">${stageLabel}</span></td>
+                                    <td data-label="Source">${deal.source ? deal.source.charAt(0).toUpperCase() + deal.source.slice(1) : '—'}</td>
+                                    <td data-label="Close Date">${deal.expected_close ? new Date(deal.expected_close).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'}</td>
+                                    <td data-label="Notes" title="${deal.comments}">${deal.comments.length > 25 ? deal.comments.substring(0, 25) + '...' : deal.comments}</td>
+                                </tr>
+                            `;
+            });
+            tableHTML += '</tbody></table>';
+            dealsContainer.innerHTML = tableHTML;
+          } else {
+            dealsContainer.innerHTML = `
+                            <div class="empty-state">
+                                <div>📭</div>
+                                <h3>No deals found</h3>
+                                <p>Your deals will appear here once created</p>
+                            </div>
+                        `;
+          }
+          updatePagination(data.total_deals);
+          paginationContainer.style.display = 'flex';
+          lastUpdated.textContent = new Date().toLocaleTimeString();
+        } else {
+          throw new Error(data.error || 'Failed to fetch deals');
+        }
+      } catch (error) {
+        errorMsg.textContent = `Error: ${error.message}`;
+        errorMsg.style.display = 'block';
+        dealsContainer.innerHTML =
+          '<div style="text-align:center; padding:50px; color:#64748b;">Failed to load deals. Please try refreshing.</div>';
+      } finally {
+        refreshBtn.disabled = false;
+        refreshBtn.style.opacity = '1';
+        refreshBtn.textContent = '🔄 Refresh';
+        loadingMsg.style.display = 'none';
+      }
+    }
+
+    function updatePagination(total) {
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const pageInfo = document.getElementById('pageInfo');
+
+      const totalPages = Math.ceil(total / dealsPerPage);
+
+      prevBtn.disabled = currentPage <= 1;
+      nextBtn.disabled = currentPage >= totalPages || total === 0;
+      pageInfo.textContent = `Page ${currentPage} of ${totalPages} (${total} deals)`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => fetchDeals(1));
+    document.getElementById('refreshBtn').addEventListener('click', () => fetchDeals(1));
+    document.getElementById('prevBtn').addEventListener('click', () => fetchDeals(currentPage - 1));
+    document.getElementById('nextBtn').addEventListener('click', () => fetchDeals(currentPage + 1));
+
+    setInterval(() => fetchDeals(1), 30000);
+  </script>
+</body>
+</html>

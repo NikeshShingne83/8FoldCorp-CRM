@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Employee - Employee Directory</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: white; min-height: 100vh; padding: 20px; }
+        .container { max-width: 1600px; margin: 0 auto; background: white; border-radius: 15px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; padding: 30px; text-align: center; }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .employee-count { font-size: 1.2em; opacity: 0.9; }
+        .table-container { overflow-x: auto; margin: 30px; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #333; color: white; padding: 12px 10px; text-align: left; font-weight: 600; font-size: 0.9em; white-space: nowrap; }
+        td { padding: 12px 10px; border-bottom: 1px solid #eee; font-size: 0.9em; }
+        
+        tr:nth-child(even) { background: #f9f9f9; }
+        .name { font-weight: bold; color: black; }
+        .email { color: #3498db; }
+        .linkedin { color: #0077b5; }
+        .address { font-size: 0.85em; color: #666; }
+        .btn { padding: 6px 12px; border: none; border-radius: 5px; font-size: 0.8em; margin-right: 5px; }
+        .no-data { text-align: center; padding: 60px; color: #666; font-size: 1.2em; }
+        .loading { text-align: center; padding: 60px; color: #666; font-size: 1.2em; }
+        @media (max-width: 768px) { 
+            th, td { padding: 8px 6px; font-size: 0.8em; } 
+            .btn { padding: 5px 10px; font-size: 0.75em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>👥 Employee Directory</h1>
+            <div class="employee-count" id="employeeCount">Loading...</div>
+        </div>
+        
+        <div class="table-container">
+            <div id="loading" class="loading">Loading employees...</div>
+            <div id="employeeTable" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            fetchEmployees();
+        });
+
+        async function fetchEmployees() {
+            try {
+                const response = await fetch('View_Employee.php');
+                const employees = await response.json();
+                displayEmployees(employees);
+            } catch (error) {
+                document.getElementById('employeeTable').innerHTML = 
+                    '<div class="no-data"><h3>❌ Error Loading Data</h3><p>Unable to fetch employee data. Please check PHP file and database connection.</p></div>';
+            }
+        }
+
+        function displayEmployees(employees) {
+            const tableContainer = document.getElementById('employeeTable');
+            const loading = document.getElementById('loading');
+            const countElement = document.getElementById('employeeCount');
+            
+            if (employees && employees.length > 0) {
+                countElement.textContent = `Total Employees: ${employees.length}`;
+                
+                let tableHTML = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Full Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Age</th>
+                                <th>Company</th>
+                                <th>Position</th>
+                                <th>Domain</th>
+                                <th>LinkedIn</th>
+                                <th>Address</th>
+                                <th>Description</th>
+                                <th>Created</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                employees.forEach(emp => {
+                    const fullName = `${emp.first_name || ''} ${emp.last_name || ''}`.trim() || 'N/A';
+                    const address = [
+                        emp.street || '',
+                        emp.city || '',
+                        emp.state || '',
+                        emp.country || '',
+                        emp.zip_code || ''
+                    ].filter(Boolean).join(', ') || 'N/A';
+                    const createdDate = emp.created_at ? new Date(emp.created_at).toLocaleDateString('en-US', { 
+                        month: 'short', day: 'numeric', year: 'numeric' 
+                    }) : 'N/A';
+                    
+                    tableHTML += `
+                        <tr>
+                            <td>${emp.Employee_ID || 'N/A'}</td>
+                            <td class="name">${fullName}</td>
+                            <td class="email">${emp.email || 'N/A'}</td>
+                            <td>${emp.phone || 'N/A'}</td>
+                            <td>${emp.age || 'N/A'}</td>
+                            <td>${emp.company || 'N/A'}</td>
+                            <td><strong>${emp.position || 'N/A'}</strong></td>
+                            <td>${emp.Domain || 'N/A'}</td>
+                            <td class="linkedin">${emp.linkedin ? `<a href="${emp.linkedin}" target="_blank">View</a>` : 'N/A'}</td>
+                            <td class="address" title="${address}">${address.length > 30 ? address.substring(0, 30) + '...' : address}</td>
+                            <td>${(emp.description || '').substring(0, 50)}${(emp.description || '').length > 50 ? '...' : ''}</td>
+                            <td>${createdDate}</td>
+                        </tr>
+                    `;
+                });
+                
+                tableHTML += '</tbody></table>';
+                tableContainer.innerHTML = tableHTML;
+            } else {
+                tableContainer.innerHTML = `
+                    <div class="no-data">
+                        <h3>📭 No employees found</h3>
+                        <p>No employee records exist in the Employee_Info table.</p>
+                    </div>
+                `;
+                countElement.textContent = 'Total Employees: 0';
+            }
+            
+            loading.style.display = 'none';
+            tableContainer.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

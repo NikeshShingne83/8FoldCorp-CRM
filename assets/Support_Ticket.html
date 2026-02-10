@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Create Support Ticket</title>
+
+<style>
+body{
+    font-family: Arial;
+    background:#fff;
+}
+.container{
+    width:600px;
+    margin:40px auto;
+    border:1px solid #ddd;
+    padding:25px;
+    border-radius:6px;
+}
+h2{text-align:center;}
+label{display:block;margin-top:12px;font-weight:bold;}
+label span{color:red;}
+input,select,textarea{
+    width:100%;
+    padding:8px;
+    margin-top:5px;
+    border:1px solid #ccc;
+    border-radius:4px;
+}
+button{
+    margin-top:20px;
+    width:100%;
+    padding:10px;
+    background:#007bff;
+    color:#fff;
+    border:none;
+    border-radius:4px;
+    font-size:16px;
+    cursor:pointer;
+}
+button:hover{background:#0056b3;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>Create Support Ticket</h2>
+
+<form id="ticketForm"
+      action="Support_Ticket.php"
+      method="POST"
+      enctype="multipart/form-data">
+
+<label>Ticket Subject <span>*</span></label>
+<input type="text" name="ticket_subject" id="ticket_subject">
+
+<label>Issue Description <span>*</span></label>
+<textarea name="issue_description" id="issue_description" rows="4"></textarea>
+
+<label>Category <span>*</span></label>
+<select name="category" id="category">
+<option value="">Select</option>
+<option>Technical</option>
+<option>Billing</option>
+<option>CRM</option>
+<option>HR</option>
+<option>Other</option>
+</select>
+
+<label>Priority <span>*</span></label>
+<select name="priority" id="priority">
+<option value="">Select</option>
+<option>Low</option>
+<option>Medium</option>
+<option>High</option>
+<option>Critical</option>
+</select>
+
+<label>Raised By Name <span>*</span></label>
+<input type="text" name="raised_by_name" id="raised_by_name">
+
+<label>Email <span>*</span></label>
+<input type="email" name="email" id="email">
+
+<label>Assign To <span>*</span></label>
+<select name="assign_to" id="assign_to">
+<option value="">Select</option>
+<option>Support Team A</option>
+<option>Support Team B</option>
+<option>Technical Team</option>
+</select>
+
+<label>Attachment (Max 5MB)</label>
+<input type="file" name="attachment" id="attachment">
+
+<button type="submit">Create Ticket</button>
+</form>
+</div>
+
+<script>
+document.getElementById("ticketForm").addEventListener("submit", function(e){
+
+    let fields = [
+        "ticket_subject",
+        "issue_description",
+        "category",
+        "priority",
+        "raised_by_name",
+        "email",
+        "assign_to"
+    ];
+
+    for(let f of fields){
+        if(document.getElementById(f).value.trim() === ""){
+            alert("Please fill all required fields (*)");
+            e.preventDefault();
+            return;
+        }
+    }
+
+    let file = document.getElementById("attachment").files[0];
+    if(file && file.size > 5 * 1024 * 1024){
+        alert("Attachment must be less than 5MB");
+        e.preventDefault();
+    }
+});
+</script>
+
+</body>
+</html>

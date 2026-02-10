@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manager Follow-Ups</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+        }
+        .box {
+            width: 500px;
+            margin: 40px auto;
+            padding: 25px;
+            background: #fff;
+            border-radius: 6px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        label {
+            font-weight: bold;
+            margin-top: 12px;
+            display: block;
+        }
+        .req {
+            color: red;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        textarea {
+            resize: none;
+        }
+        .btns {
+            text-align: center;
+            margin-top: 18px;
+        }
+        button {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+        .submit {
+            background: #007bff;
+            color: #fff;
+        }
+        .clear {
+            background: #6c757d;
+            color: #fff;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+    <h2>Follow Ups</h2>
+
+    <form id="followUpForm" action="Manager_FollowUps.php" method="POST">
+
+        <label>Lead / Task ID <span class="req">*</span></label>
+        <input type="text" id="taskId" name="task_id" required>
+
+        <label>Employee Name <span class="req">*</span></label>
+        <input type="text" id="empName" name="employee_name" required>
+
+        <label>Client / Lead Name <span class="req">*</span></label>
+        <input type="text" id="clientName" name="client_name" required>
+
+        <label>Follow-Up Type <span class="req">*</span></label>
+        <select id="type" name="follow_type" required>
+            <option value="">-- Select --</option>
+            <option value="Call">Call</option>
+            <option value="Email">Email</option>
+            <option value="Meeting">Meeting</option>
+        </select>
+
+        <label>Follow-Up Date <span class="req">*</span></label>
+        <input type="date" id="followDate" name="follow_date" required>
+
+        <label>Remarks <span class="req">*</span></label>
+        <textarea id="remarks" name="remarks" rows="3" required></textarea>
+
+        <label>Next Follow-Up Date <span class="req">*</span></label>
+        <input type="date" id="nextDate" name="next_follow_date" required>
+
+        <div class="btns">
+            <button type="submit" name="submitFollowUp" class="submit">
+                Submit
+            </button>
+            <button type="button" class="clear" onclick="clearForm()">
+                Clear
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+document.getElementById("followUpForm").addEventListener("submit", function(e){
+
+    if (
+        taskId.value.trim() === "" ||
+        empName.value.trim() === "" ||
+        clientName.value.trim() === "" ||
+        type.value === "" ||
+        followDate.value === "" ||
+        remarks.value.trim() === "" ||
+        nextDate.value === ""
+    ) {
+        alert("Please fill all required fields!");
+        e.preventDefault();
+        return false;
+    }
+});
+
+function clearForm(){
+    document.getElementById("followUpForm").reset();
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Manager Reports</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#fff;
+}
+.box{
+    width:520px;
+    margin:40px auto;
+    padding:25px;
+    border:1px solid #ddd;
+    border-radius:6px;
+}
+h2{text-align:center;}
+label{
+    font-weight:bold;
+    display:block;
+    margin-top:12px;
+}
+.req{color:red;}
+input,select,textarea{
+    width:100%;
+    padding:10px;
+    margin-top:5px;
+    border:1px solid #ccc;
+    border-radius:4px;
+}
+.btns{
+    text-align:center;
+    margin-top:20px;
+}
+button{
+    padding:10px 22px;
+    border:none;
+    border-radius:4px;
+    cursor:pointer;
+}
+.submit{
+    background:#007bff;
+    color:#fff;
+}
+.clear{
+    background:#6c757d;
+    color:#fff;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+<h2>Generate Report</h2>
+
+<form action="Manager_Reports.php" method="POST" id="reportForm">
+
+<label>Report Type <span class="req">*</span></label>
+<select name="report_type" required>
+    <option value="">-- Select --</option>
+    <option value="Sales Report">Sales Report</option>
+    <option value="Task Report">Task Report</option>
+    <option value="Follow-Up Report">Follow-Up Report</option>
+    <option value="Performance Report">Performance Report</option>
+</select>
+
+<label>Report Title <span class="req">*</span></label>
+<input type="text" name="report_title" required>
+
+<label>Report Period <span class="req">*</span></label>
+<input type="text" name="report_period" placeholder="01-01-2025 to 31-01-2025" required>
+
+<label>Generated For <span class="req">*</span></label>
+<input type="text" name="generated_for" required>
+
+<label>Remarks</label>
+<textarea name="remarks"></textarea>
+
+<label>Created By <span class="req">*</span></label>
+<input type="text" name="created_by" required>
+
+<label>Report Date <span class="req">*</span></label>
+<input type="date" name="report_date" required>
+
+<div class="btns">
+    <button type="submit" name="submitReport" class="submit">Submit</button>
+    <button type="reset" class="clear">Clear</button>
+</div>
+
+</form>
+</div>
+
+<script>
+document.getElementById("reportForm").addEventListener("submit", function () {
+
+    let requiredFields = document.querySelectorAll("[required]");
+    for(let i=0;i<requiredFields.length;i++){
+        if(requiredFields[i].value.trim() === ""){
+            alert("Please fill all required fields");
+            return false;
+        }
+    }
+
+    alert("Report submitted successfully");
+    return true;
+});
+</script>
+
+</body>
+</html>

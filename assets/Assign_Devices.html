@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Device Management | 8Fold</title>
+    <style>
+        :root { --primary: #2563eb; --bg: #f8fafc; --border: #e2e8f0; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); border: 1px solid var(--border); }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 10px; flex-wrap: wrap; }
+        .header-buttons { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
+        th { background: #f1f5f9; color: #475569; }
+        .pill { padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: bold; }
+        .pill-installed { background: #dcfce7; color: #166534; }
+        .pill-uninstalled { background: #fee2e2; color: #991b1b; }
+        .btn { padding: 7px 14px; border-radius: 4px; border: 1px solid var(--border); cursor: pointer; background: white; font-size: 14px; }
+        .btn-primary { background: var(--primary); color: white; border: none; }
+        .btn:hover, .export-icon:hover { opacity: 0.9; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            width: 400px;
+            box-sizing: border-box;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 8px;
+            margin: 8px 0;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            display: block;
+            box-sizing: border-box;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .page-btn { padding: 8px 12px; border: 1px solid var(--border); background: white; cursor: pointer; border-radius: 4px; }
+        .page-btn.active { background: var(--primary); color: white; }
+        .page-btn.disabled { opacity: 0.4; cursor: default; }
+        .page-info { font-size: 14px; color: #64748b; }
+
+        .export-icon {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .add-device-modal { width: 350px; }
+        .export-modal { width: 300px; text-align: center; }
+
+        /* Manage platforms list */
+        .platform-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+        .platform-remove-btn {
+            background: #fee2e2;
+            color: #991b1b;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .platform-remove-btn:hover { opacity: 0.9; }
+
+        @media (max-width: 768px) {
+            .header { flex-direction: column; align-items: stretch; }
+            .header-buttons { justify-content: center; flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2>Assigned Devices</h2>
+        <div class="header-buttons">
+            <button class="btn btn-primary" onclick="showAddDeviceModal()">Add Device</button>
+            <button class="btn" onclick="showManagePlatformsModal()">Manage Platforms</button>
+            <button class="btn btn-primary" onclick="showModal()">+ New Allocation</button>
+            <button class="export-icon" title="Export" onclick="showExportModal()">📊</button>
+        </div>
+    </div>
+
+    <table id="deviceTable">
+        <thead>
+        <tr>
+            <th>Device</th>
+            <th>Platform</th>
+            <th>Employee</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <div class="pagination" id="pagination"></div>
+</div>
+
+<!-- Device Info Modal -->
+<div id="modal" class="modal">
+    <div class="modal-content">
+        <h3 id="modalTitle">Device Info</h3>
+        <form id="deviceForm">
+            <input type="hidden" id="f_id">
+            <input type="text" id="f_display_name" placeholder="Display Name (e.g. John's Laptop)" required>
+            <input type="text" id="f_device_name" placeholder="System Hostname" required>
+
+            <select id="f_platform" required></select>
+
+            <!-- Only when "others" selected -->
+            <input type="text" id="f_other_platform"
+                   placeholder="Specify platform (e.g. Linux, iOS)"
+                   style="display:none;">
+
+            <input type="text" id="f_private_ip" placeholder="Private IP" required>
+            <input type="text" id="f_public_ip" placeholder="Public IP" required>
+            <input type="number" id="f_employee_id" placeholder="Employee ID" required
+                 min="0" max="999999" oninput="limitEmployeeIdLength(this)">
+            <input type="text" id="f_employee_name" placeholder="Employee Name" required>
+            <select id="f_status">
+                <option value="Installed">New Device</option>
+                <option value="Uninstalled">Old Device</option>
+            </select>
+            <div style="display:flex; gap:10px; margin-top:15px;">
+                <button type="button" class="btn" onclick="hideModal()" style="flex:1">Cancel</button>
+                <button type="submit" class="btn btn-primary" style="flex:1">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Add Device Modal (add new platform) -->
+<div id="addDeviceModal" class="modal">
+    <div class="modal-content add-device-modal">
+        <h3>Add New Device Type</h3>
+        <p>Enter the new device / platform name:</p>
+        <input type="text" id="confirmPlatformInput" placeholder="e.g. iPhone, Linux Server">
+        <div style="display:flex; gap:10px; margin-top:15px;">
+            <button type="button" class="btn" onclick="hideAddDeviceModal()" style="flex:1">Cancel</button>
+            <button type="button" class="btn btn-primary" onclick="confirmAddPlatform()" style="flex:1">Add</button>
+        </div>
+    </div>
+</div>
+
+<!-- Manage Platforms Modal (remove buttons on right) -->
+<div id="managePlatformsModal" class="modal">
+    <div class="modal-content add-device-modal">
+        <h3>Manage Platforms</h3>
+        <p>You can remove any platform added via "Add Device".</p>
+        <div id="platformListContainer" style="margin-top:10px;"></div>
+        <div style="display:flex; gap:10px; margin-top:15px;">
+            <button type="button" class="btn" onclick="hideManagePlatformsModal()" style="flex:1">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Export Modal -->
+<div id="exportModal" class="modal">
+    <div class="modal-content export-modal">
+        <h3>Export Data</h3>
+        <p>Choose format to download:</p>
+        <div style="display:flex; gap:10px; margin-top:15px;">
+            <button type="button" class="btn" style="flex:1" onclick="exportCSV(); hideExportModal()">📄 CSV</button>
+            <button type="button" class="btn btn-primary" style="flex:1" onclick="exportPDF(); hideExportModal()">📑 PDF</button>
+        </div>
+        <button type="button" class="btn" onclick="hideExportModal()" style="margin-top:10px; width:100%">Cancel</button>
+    </div>
+</div>
+
+<!-- Load jsPDF and autoTable from local files -->
+<script src="jspdf.min.js"></script>
+<script src="jspdf.plugin.autotable.min.js"></script>
+
+<script>
+    const API = "Assign_Devices.php";
+    const ROWS_PER_PAGE = 15;
+
+    let allData = [];
+    let currentPage = 1;
+
+    // default + custom platforms
+    let customPlatforms = JSON.parse(localStorage.getItem('customPlatforms') || '[]');
+    const defaultPlatforms = ['Windows', 'macOS', 'Android', 'others'];
+
+    const platformSelect = document.getElementById('f_platform');
+    const otherPlatformInput = document.getElementById('f_other_platform');
+    
+    function limitEmployeeIdLength(el) {
+    // Remove any non‑digit characters just in case
+    el.value = el.value.replace(/\D/g, '');
+    if (el.value.length > 6) {
+        el.value = el.value.slice(0, 6);
+      }
+    }
+
+    function getAllPlatforms() {
+        return [...defaultPlatforms, ...customPlatforms];
+    }
+
+    function initPlatforms() {
+        const select = document.getElementById('f_platform');
+        const all = getAllPlatforms();
+        select.innerHTML = all.map(p => `<option value="${p}">${p}</option>`).join('');
+    }
+
+    function toggleOtherPlatform() {
+        if (platformSelect.value === 'others') {
+            otherPlatformInput.style.display = 'block';
+            otherPlatformInput.required = true;
+        } else {
+            otherPlatformInput.style.display = 'none';
+            otherPlatformInput.required = false;
+            otherPlatformInput.value = '';
+        }
+    }
+    platformSelect.addEventListener('change', toggleOtherPlatform);
+
+    // ✅ FIXED load() function
+    async function load() {
+        try {
+            const r = await fetch(API + "?action=list");
+            const res = await r.json();
+            if (res.success) {
+                allData = res.data || [];
+                storeForExport(allData);
+                renderPagination();
+                // ✅ FIX: Extract platforms from database to sync localStorage
+                const dbPlatforms = allData.map(d => d.platform).filter(p => !defaultPlatforms.includes(p) && !customPlatforms.includes(p));
+                customPlatforms.push(...dbPlatforms);
+                localStorage.setItem('customPlatforms', JSON.stringify(customPlatforms));
+                initPlatforms();
+            }
+        } catch (e) {
+            alert("Error: Cannot reach " + API + "\\nCheck if both files are in same folder.");
+        }
+    }
+
+    function getCurrentPageData() {
+        const start = (currentPage - 1) * ROWS_PER_PAGE;
+        const end = start + ROWS_PER_PAGE;
+        return allData.slice(start, end);
+    }
+
+    function render(rows) {
+        const tbody = document.querySelector("#deviceTable tbody");
+        tbody.innerHTML = rows.length ? "" : "<tr><td colspan='5' style='text-align:center'>No devices on this page.</td></tr>";
+        rows.forEach(d => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td><strong>${d.display_name}</strong><br><small>${d.device_name}</small></td>
+                <td>${d.platform}</td>
+                <td>${d.employee_name} (${d.employee_id})</td>
+                <td><span class="pill pill-${d.status.toLowerCase()}">${d.status}</span></td>
+                <td>
+                    <button class="btn" onclick='editRow(${JSON.stringify(d)})'>Edit</button>
+                    <button class="btn" style="color:red" onclick="deleteRow(${d.id})">Delete</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function renderPagination() {
+        const totalPages = Math.max(1, Math.ceil(allData.length / ROWS_PER_PAGE));
+        const pagination = document.getElementById('pagination');
+
+        const from = allData.length ? (currentPage - 1) * ROWS_PER_PAGE + 1 : 0;
+        const to = Math.min(currentPage * ROWS_PER_PAGE, allData.length);
+
+        let html = `<div class="page-info">Showing ${from} to ${to} of ${allData.length} devices</div>`;
+
+        if (totalPages > 1) {
+            html += `<button class="page-btn ${currentPage === 1 ? 'disabled' : ''}"
+                            onclick="changePage(${currentPage-1})" ${currentPage === 1 ? 'disabled' : ''}>← Prev</button>`;
+
+            const startPage = Math.max(1, currentPage - 2);
+            const endPage = Math.min(totalPages, currentPage + 2);
+
+            for (let i = startPage; i <= endPage; i++) {
+                html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="changePage(${i})">${i}</button>`;
+            }
+
+            html += `<button class="page-btn ${currentPage === totalPages ? 'disabled' : ''}"
+                            onclick="changePage(${currentPage+1})" ${currentPage === totalPages ? 'disabled' : ''}>Next →</button>`;
+        }
+
+        pagination.innerHTML = html;
+        render(getCurrentPageData());
+    }
+
+    function changePage(page) {
+        const totalPages = Math.max(1, Math.ceil(allData.length / ROWS_PER_PAGE));
+        if (page < 1 || page > totalPages) return;
+        currentPage = page;
+        renderPagination();
+    }
+
+    function showModal() {
+        document.getElementById("deviceForm").reset();
+        document.getElementById("f_id").value = "";
+        initPlatforms();
+        toggleOtherPlatform();
+        document.getElementById("modal").style.display = "flex";
+    }
+    function hideModal() { document.getElementById("modal").style.display = "none"; }
+
+    function showAddDeviceModal() {
+        document.getElementById('confirmPlatformInput').value = '';
+        document.getElementById('addDeviceModal').style.display = 'flex';
+    }
+    function hideAddDeviceModal() {
+        document.getElementById('addDeviceModal').style.display = 'none';
+        document.getElementById('confirmPlatformInput').value = '';
+    }
+
+    function showManagePlatformsModal() {
+        renderPlatformList();
+        document.getElementById('managePlatformsModal').style.display = 'flex';
+    }
+    function hideManagePlatformsModal() {
+        document.getElementById('managePlatformsModal').style.display = 'none';
+    }
+
+    function showExportModal() { document.getElementById('exportModal').style.display = 'flex'; }
+    function hideExportModal() { document.getElementById('exportModal').style.display = 'none'; }
+
+    function editRow(d) {
+        showModal();
+        document.getElementById("f_id").value = d.id;
+        document.getElementById("f_display_name").value = d.display_name;
+        document.getElementById("f_device_name").value = d.device_name;
+
+        initPlatforms();
+
+        const allPlatforms = getAllPlatforms();
+        if (allPlatforms.includes(d.platform)) {
+            document.getElementById("f_platform").value = d.platform;
+        } else {
+            document.getElementById("f_platform").value = 'others';
+            otherPlatformInput.value = d.platform;
+        }
+        toggleOtherPlatform();
+
+        document.getElementById("f_private_ip").value = d.private_ip;
+        document.getElementById("f_public_ip").value = d.public_ip;
+        document.getElementById("f_employee_id").value = d.employee_id;
+        document.getElementById("f_employee_name").value = d.employee_name;
+        document.getElementById("f_status").value = d.status;
+    }
+
+    document.getElementById("deviceForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const id = document.getElementById("f_id").value;
+
+        let platformValue = platformSelect.value;
+        if (platformValue === 'others') {
+            const custom = otherPlatformInput.value.trim();
+            if (!custom) {
+                alert('Please specify the platform name.');
+                return;
+            }
+            platformValue = custom;
+        }
+
+        const payload = {
+            action: id ? 'update' : 'assign',
+            id: id,
+            display_name: document.getElementById("f_display_name").value,
+            device_name: document.getElementById("f_device_name").value,
+            platform: platformValue,
+            private_ip: document.getElementById("f_private_ip").value,
+            public_ip: document.getElementById("f_public_ip").value,
+            employee_id: document.getElementById("f_employee_id").value,
+            employee_name: document.getElementById("f_employee_name").value,
+            status: document.getElementById("f_status").value
+        };
+
+        const r = await fetch(API, { method: 'POST', body: JSON.stringify(payload) });
+        const res = await r.json();
+        if (res.success) {
+            await load();
+            hideModal();
+        } else {
+            alert(res.message || "Error saving device");
+        }
+    };
+
+    async function deleteRow(id) {
+        if (!confirm("Delete?")) return;
+        await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'unassign', id: id }) });
+        load();
+    }
+
+    // ✅ FIXED confirmAddPlatform function
+    function confirmAddPlatform() {
+        const name = document.getElementById('confirmPlatformInput').value.trim();
+        if (!name) {
+            alert('Please enter a device name');
+            return;
+        }
+        
+        // ✅ FIX: Create actual database record so it persists
+        const payload = {
+            action: 'assign',
+            display_name: name + ' Device',
+            device_name: name + '-001',
+            platform: name,
+            private_ip: 'N/A',
+            public_ip: 'N/A',
+            employee_id: '0',
+            employee_name: 'Platform Reference',
+            status: 'New Device'
+        };
+        
+        fetch(API, { 
+            method: 'POST', 
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(payload) 
+        }).then(r => r.json())
+          .then(res => {
+            if (res.success) {
+                load(); // Refresh table - NOW INCLUDES your new platform!
+            }
+        });
+        
+        // Keep existing localStorage (backup)
+        if (!customPlatforms.includes(name) && !defaultPlatforms.includes(name)) {
+            customPlatforms.push(name);
+            localStorage.setItem('customPlatforms', JSON.stringify(customPlatforms));
+            initPlatforms();
+        }
+        
+        hideAddDeviceModal();
+    }
+
+    // render list in Manage Platforms modal
+    function renderPlatformList() {
+        const container = document.getElementById('platformListContainer');
+        const list = customPlatforms.slice(); // only custom are removable
+        if (!list.length) {
+            container.innerHTML = '<p>No custom platforms added yet.</p>';
+            return;
+        }
+        container.innerHTML = list.map(p => `
+            <div class="platform-item">
+                <span>${p}</span>
+                <button type="button" class="platform-remove-btn" onclick="removePlatform('${p.replace(/'/g, "\\'")}')">Remove</button>
+            </div>
+        `).join('');
+    }
+
+    function removePlatform(name) {
+        if (!confirm('Remove platform "' + name + '"?')) return;
+        customPlatforms = customPlatforms.filter(p => p !== name);
+        localStorage.setItem('customPlatforms', JSON.stringify(customPlatforms));
+        initPlatforms();
+        renderPlatformList();
+    }
+
+    function storeForExport(data) {
+        localStorage.setItem('exportData', JSON.stringify(data));
+    }
+
+    function exportCSV() {
+        const data = JSON.parse(localStorage.getItem('exportData') || '[]');
+        if (!data.length) {
+            alert('No data to export');
+            return;
+        }
+        const csv = [
+            ['Device', 'Device Name', 'Platform', 'Employee ID', 'Employee Name', 'Status', 'Private IP', 'Public IP'],
+            ...data.map(row => [
+                `"${row.display_name}"`,
+                `"${row.device_name}"`,
+                row.platform,
+                row.employee_id,
+                `"${row.employee_name}"`,
+                row.status,
+                row.private_ip,
+                row.public_ip
+            ])
+        ].map(row => row.join(',')).join('\n');
+
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `assigned_devices_${new Date().toISOString().split('T')[0]}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    function exportPDF() {
+        if (typeof jsPDF === 'undefined') {
+            alert('PDF library not loaded. Make sure jspdf.min.js is in the same folder and the <script src="jspdf.min.js"> script tag is present above this script.');
+            return;
+        }
+
+        const doc = new jsPDF();
+        const data = JSON.parse(localStorage.getItem('exportData') || '[]');
+
+        if (!data.length) {
+            alert('No data to export');
+            return;
+        }
+
+        doc.setFontSize(16);
+        doc.text('Assigned Devices Report', 20, 20);
+        doc.setFontSize(10);
+        doc.text('Generated: ' + new Date().toLocaleString() +
+                 ' | Total: ' + data.length + ' devices', 20, 30);
+
+        try {
+            doc.autoTable({
+                startY: 40,
+                head: [[
+                    'Device', 'Device Name', 'Platform',
+                    'Employee ID', 'Employee Name', 'Status',
+                    'Private IP', 'Public IP'
+                ]],
+                body: data.map(row => [
+                    row.display_name,
+                    row.device_name,
+                    row.platform,
+                    row.employee_id,
+                    row.employee_name,
+                    row.status,
+                    row.private_ip,
+                    row.public_ip
+                ])
+            });
+        } catch (e) {
+            console.error(e);
+            alert('autoTable is not available. Ensure jspdf.plugin.autotable.min.js is in the same folder and loaded after jspdf.min.js.');
+            return;
+        }
+
+        doc.save('assigned_devices_' + new Date().toISOString().split('T')[0] + '.pdf');
+    }
+
+    // init
+    initPlatforms();
+    toggleOtherPlatform();
+    load();
+</script>
+</body>
+</html>

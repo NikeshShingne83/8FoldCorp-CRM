@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>View Assigned Tickets - 8Fold Corp CRM</title>
+<style>
+body{font-family:Arial;background:#fff;}
+.container{width:95%;max-width:1200px;margin:40px auto;border:1px solid #ddd;padding:25px;border-radius:6px;}
+h2{text-align:center;color:#333;}
+.search-box{margin-bottom:20px;display:flex;gap:10px;flex-wrap:wrap;}
+#searchInput{width:300px;padding:10px;border:1px solid #ccc;border-radius:4px;}
+#filterTeam{width:200px;padding:10px;border:1px solid #ccc;border-radius:4px;}
+button{padding:10px 20px;background:#007bff;color:#fff;border:none;border-radius:4px;cursor:pointer;}
+button:hover{background:#0056b3;}
+table{width:100%;border-collapse:collapse;margin-top:20px;}
+th,td{padding:12px;text-align:left;border-bottom:1px solid #ddd;}
+th{background:#007bff;color:#fff;font-weight:bold;}
+tr:hover{background:#f5f5f5;}
+.status-low{color:#28a745;}
+.status-medium{color:#ffc107;}
+.status-high{color:#fd7e14;}
+.status-critical{color:#dc3545;}
+.ticket-id{font-weight:bold;color:#007bff;}
+.attachment{text-align:center;}
+.attachment a{display:inline-block;margin:2px 4px;padding:6px 12px;background:#28a745;color:#fff;text-decoration:none;border-radius:4px;font-size:14px;}
+.attachment a.view{background:#17a2b8;margin-left:0;}
+.no-data{text-align:center;color:#666;padding:40px;font-style:italic;}
+.loading{text-align:center;padding:40px;color:#007bff;}
+.details-btn{padding:6px 12px;background:#007bff;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:14px;}
+.details-btn:hover{background:#0056b3;}
+@media(max-width:768px){
+.search-box{flex-direction:column;}
+#searchInput,#filterTeam{width:100%;}
+table,thead,tbody,th,td,tr{display:block;}
+thead tr{position:absolute;left:-9999px;top:-9999px;}
+tr{border:1px solid #ccc;margin-bottom:10px;padding:10px;border-radius:6px;background:#fff;}
+td{border:none;border-bottom:1px solid #eee;position:relative;padding:12px;padding-left:50%;min-height:40px;}
+td:before{position:absolute;left:6px;width:45%;padding-right:10px;white-space:nowrap;font-weight:bold;color:#666;}
+td:nth-of-type(1):before{content:"Ticket ID";}
+td:nth-of-type(2):before{content:"Subject";}
+td:nth-of-type(3):before{content:"Priority";}
+td:nth-of-type(4):before{content:"Category";}
+td:nth-of-type(5):before{content:"Raised By";}
+td:nth-of-type(6):before{content:"Assigned To";}
+td:nth-of-type(7):before{content:"Created";}
+td:nth-of-type(8):before{content:"Attachment";}
+td:nth-of-type(9):before{content:"Action";}
+.attachment{text-align:left;}
+.attachment a{display:block;margin:4px 0;width:100%;text-align:center;}
+.details-btn{width:100%;margin-top:5px;}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>View Assigned Tickets</h2>
+<div class="search-box">
+<input type="text" id="searchInput" placeholder="Search by subject, name or email...">
+<select id="filterTeam">
+<option value="">All Teams</option>
+<option>Support Team A</option>
+<option>Support Team B</option>
+<option>Technical Team</option>
+</select>
+<button onclick="loadTickets()">Refresh</button>
+</div>
+<table id="ticketsTable">
+<thead>
+<tr>
+<th>Ticket ID</th>
+<th>Subject</th>
+<th>Priority</th>
+<th>Category</th>
+<th>Raised By</th>
+<th>Assigned To</th>
+<th>Created</th>
+<th>Attachment</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="ticketsBody">
+<tr><td colspan="9" class="loading">Loading tickets...</td></tr>
+</tbody>
+</table>
+</div>
+
+<script>
+function generateTicketId(rowNum) {
+    return 'TCK-' + String(rowNum).padStart(6, '0');
+}
+
+function loadTickets(search = '', team = '') {
+    document.getElementById('ticketsBody').innerHTML = '<tr><td colspan="9" class="loading">Loading tickets...</td></tr>';
+    
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', 'support_view_assign_ticket.php');
+    xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+    xhr.onload = function() {
+        if (xhr.status === 200) {
+            try {
+                const data = JSON.parse(xhr.responseText);
+                displayTickets(Array.isArray(data) ? data : []);
+            } catch(e) {
+                document.getElementById('ticketsBody').innerHTML = '<tr><td colspan="9" class="no-data">Error loading tickets</td></tr>';
+            }
+        } else {
+            document.getElementById('ticketsBody').innerHTML = '<tr><td colspan="9" class="no-data">Server error</td></tr>';
+        }
+    };
+    xhr.onerror = function() {
+        document.getElementById('ticketsBody').innerHTML = '<tr><td colspan="9" class="no-data">Network error</td></tr>';
+    };
+    xhr.send('search=' + encodeURIComponent(search) + '&team=' + encodeURIComponent(team));
+}
+
+function displayTickets(tickets) {
+    const tbody = document.getElementById('ticketsBody');
+    if (tickets.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="no-data">No assigned tickets found</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = tickets.map((ticket, index) => `
+        <tr>
+            <td class="ticket-id">${generateTicketId(index + 1)}</td>
+            <td>${ticket.ticket_subject || 'N/A'}</td>
+            <td class="status-${(ticket.priority || '').toLowerCase().replace(' ', '-')}">${ticket.priority || 'N/A'}</td>
+            <td>${ticket.category || 'N/A'}</td>
+            <td>${ticket.raised_by_name || 'N/A'}<br><small style="color:#666;">${ticket.email || ''}</small></td>
+            <td><strong>${ticket.assign_to || 'N/A'}</strong></td>
+            <td>${ticket.created_at ? new Date(ticket.created_at).toLocaleString('en-IN') : 'N/A'}</td>
+            <td class="attachment">
+                ${ticket.attachment && ticket.attachment.trim() !== '' ? `
+                    <a href="uploads/${ticket.attachment.trim()}" class="view" target="_blank">View</a>
+                    <a href="uploads/${ticket.attachment.trim()}" download>Download</a>
+                ` : 'None'}
+            </td>
+            <td>
+                <button class="details-btn" onclick="viewTicketDetails('${ticket.ticket_subject || ''}', '${ticket.issue_description || ''}', '${ticket.raised_by_name || ''}', '${ticket.email || ''}')">Details</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function viewTicketDetails(subject, description, name, email) {
+    const details = `TICKET DETAILS\n\nSubject: ${subject}\nRaised By: ${name}\nEmail: ${email}\n\nDescription:\n${description}`;
+    alert(details);
+}
+
+document.getElementById('searchInput').addEventListener('keyup', function(e) {
+    if (e.key === 'Enter') {
+        loadTickets(this.value, document.getElementById('filterTeam').value);
+    }
+});
+
+document.getElementById('filterTeam').addEventListener('change', function() {
+    loadTickets(document.getElementById('searchInput').value, this.value);
+});
+
+// Auto-refresh every 30 seconds
+setInterval(() => {
+    if (document.visibilityState === 'visible') {
+        const search = document.getElementById('searchInput').value;
+        const team = document.getElementById('filterTeam').value;
+        loadTickets(search, team);
+    }
+}, 30000);
+
+// Initial load
+loadTickets();
+</script>
+</body>
+</html>

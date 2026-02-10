@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Email Generator - 8FoldCorp</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            max-width: 900px; 
+            margin: 0 auto; 
+            padding: 30px; 
+            background:White;
+            min-height: 100vh;
+            color: #333;
+        }
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            margin-bottom: 30px;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.2em;
+        }
+        .company-info {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin: 25px 0; 
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        th, td { 
+            border: 1px solid #e1e8ed; 
+            padding: 15px; 
+            text-align: left; 
+        }
+        th { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        tr:hover {
+            background-color: #e3f2fd;
+            transform: scale(1.01);
+            transition: all 0.2s ease;
+        }
+        .email-link { 
+            color: #0066cc; 
+            text-decoration: none; 
+            font-weight: 600; 
+            font-family: monospace;
+            padding: 5px 10px;
+            border-radius: 5px;
+            background: #e3f2fd;
+            transition: all 0.3s ease;
+        }
+        .email-link:hover { 
+            background: #2196f3;
+            color: white;
+            text-decoration: none;
+        }
+        .status-new { background: #d4edda; color: #155724; }
+        .status-existing { background: #fff3cd; color: #856404; }
+        .add-section { 
+            background: White;
+            padding: 30px; 
+            border-radius: 15px; 
+            margin: 30px 0;
+            color: white;
+            text-align: center;
+        }
+        .add-section h3 {
+            margin-top: 0;
+            font-size: 1.5em;
+        }
+        input[type="text"] { 
+            padding: 12px 15px; 
+            margin: 10px; 
+            width: 220px; 
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        button { 
+            background: #28a745; 
+            color: white; 
+            padding: 12px 25px; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-size: 16px;
+            font-weight: 600;
+            margin: 5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        button:hover { 
+            background: #218838; 
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+        .refresh-btn {
+            background: #17a2b8;
+        }
+        .refresh-btn:hover {
+            background: #138496;
+        }
+        .loading { 
+            color: #666; 
+            font-style: italic; 
+            text-align: center;
+            font-size: 1.1em;
+            padding: 40px;
+        }
+        .error { 
+            color: #d32f2f; 
+            background: #ffebee; 
+            padding: 20px; 
+            border-radius: 10px; 
+            margin: 20px 0; 
+            border-left: 5px solid #f44336;
+            font-weight: 500;
+        }
+        .success {
+            color: #2e7d32;
+            background: #e8f5e8;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #4caf50;
+            font-weight: 500;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #7f8c8d;
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 20px; }
+            .container { padding: 20px; }
+            table { font-size: 14px; }
+            input[type="text"] { width: 100%; margin: 5px 0; }
+            th, td { padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>👥 Assigned Email Manager</h1>
+        <div class="company-info">
+            <strong>8FoldCorp.com</strong> | View assigned emails & assign new ones
+        </div>
+        
+        <div id="loading" class="loading">🔄 Loading assigned emails from Assigned_Email table...</div>
+        <div id="error" class="error" style="display: none;"></div>
+        <div id="success" class="success" style="display: none;"></div>
+        
+        <table id="employeeTable" style="display: none;">
+            <thead>
+                <tr>
+                    <th>Sr no.</th>
+                    <th>First Name</th>
+                    <th>Last Name</th>
+                    <th>Email ID</th>
+                    <th>Assigned</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="employeeList"></tbody>
+        </table>
+
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <div>📭</div>
+            <h3>No assigned emails found</h3>
+            <p>Assign your first email below!</p>
+        </div>
+
+        <div id="addEmployeeSection" class="add-section" style="display: none;">
+          <h3 style="color: black; margin-top: 0;">Assign New Email</h3>
+            <input type="text" id="firstName" placeholder="Enter First Name (e.g., John)" required>
+            <input type="text" id="lastName" placeholder="Enter Last Name (e.g., Doe)" required>
+            <br>
+            <button onclick="addEmployee()">Assign Email</button>
+            <button class="refresh-btn" onclick="refreshEmployees()">Refresh List</button>
+        </div>
+    </div>
+
+    <script>
+        const COMPANY_DOMAIN = '8FoldCorp.com';
+        const API_ENDPOINT = 'Assign_Email.php';
+
+        async function init() {
+            try {
+                await loadEmployees();
+            } catch (error) {
+                showError('Database connection failed. Please check Assign_Email.php.');
+                showAddSection();
+            }
+        }
+
+        async function loadEmployees() {
+            const tbody = document.getElementById('employeeList');
+            const table = document.getElementById('employeeTable');
+            const loading = document.getElementById('loading');
+            const emptyState = document.getElementById('emptyState');
+
+            loading.style.display = 'block';
+            table.style.display = 'none';
+            emptyState.style.display = 'none';
+            hideMessages();
+
+            try {
+                const response = await fetch(API_ENDPOINT);
+                const data = await response.json();
+
+                tbody.innerHTML = '';
+                
+                if (data.assigned.length === 0) {
+                    emptyState.style.display = 'block';
+                } else {
+                    data.assigned.forEach((emp, index) => {
+                        const row = tbody.insertRow();
+                        row.innerHTML = `
+                            <td>${index + 1}</td>
+                            <td>${emp.first_name}</td>
+                            <td>${emp.last_name}</td>
+                            <td><a href="mailto:${emp.email}" class="email-link" target="_blank">${emp.email}</a></td>
+                            <td>${emp.assigned_at}</td>
+                            <td class="status-${emp.status}">${emp.status}</td>
+                        `;
+                    });
+                    table.style.display = 'table';
+                }
+
+                loading.style.display = 'none';
+                showAddSection();
+
+            } catch (error) {
+                throw new Error('Failed to load assigned emails: ' + error.message);
+            }
+        }
+
+        function generateEmail(firstName, lastName) {
+            return `${firstName.toLowerCase().replace(/[^a-z]/g, '')}.${lastName.toLowerCase().replace(/[^a-z]/g, '')}@${COMPANY_DOMAIN}`;
+        }
+
+        async function addEmployee() {
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+
+            if (!firstName || !lastName) {
+                showError('Please enter both first name and last name');
+                return;
+            }
+
+            const addBtn = event.target;
+            addBtn.textContent = 'Assigning...';
+            addBtn.disabled = true;
+
+            try {
+                const email = generateEmail(firstName, lastName);
+                const response = await fetch(API_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ first_name: firstName, last_name: lastName, email: email })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showSuccess(`Email assigned successfully! ${email}`);
+                    document.getElementById('firstName').value = '';
+                    document.getElementById('lastName').value = '';
+                    await loadEmployees();
+                } else {
+                    showError('Error: ' + (result.error || 'Unknown error occurred'));
+                }
+            } catch (error) {
+                showError('Failed to assign email: ' + error.message);
+            } finally {
+                addBtn.textContent = '✅ Assign Email';
+                addBtn.disabled = false;
+            }
+        }
+
+        function showAddSection() {
+            document.getElementById('addEmployeeSection').style.display = 'block';
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = '❌ ' + message;
+            errorDiv.style.display = 'block';
+            document.getElementById('loading').style.display = 'none';
+            hideSuccess();
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('success');
+            successDiv.textContent = '✅ ' + message;
+            successDiv.style.display = 'block';
+            hideError();
+            setTimeout(hideSuccess, 5000);
+        }
+
+        function hideError() {
+            document.getElementById('error').style.display = 'none';
+        }
+
+        function hideSuccess() {
+            document.getElementById('success').style.display = 'none';
+        }
+
+        function hideMessages() {
+            hideError();
+            hideSuccess();
+        }
+
+        function refreshEmployees() {
+            loadEmployees();
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('firstName').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') addEmployee();
+            });
+            document.getElementById('lastName').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') addEmployee();
+            });
+        });
+
+        window.onload = init;
+    </script>
+</body>
+</html>
